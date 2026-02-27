@@ -63,7 +63,7 @@ class Gate0Environment(BaseGate):
                                      "success" if build_ok else result.stderr[-200:])
                 if build_ok:
                     # Check binary exists
-                    bin_path = firmware_path / "build" / "speed-position-controller.bin"
+                    bin_path = firmware_path / "build" / "dual-motor-controller.bin"
                     all_ok &= self.check("binary exists", bin_path.exists(),
                                          str(bin_path))
                     if bin_path.exists():
