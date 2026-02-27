@@ -11,6 +11,9 @@
 #include "telemetry.h"
 #include "safety.h"
 #include "sync_controller.h"
+#include "imu_l3gd20.h"
+#include "imu_lsm303.h"
+#include "imu_filter.h"
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -109,6 +112,7 @@ static void cmd_help(void)
               "  SYNC RATIO <ratio> <leader_cps>\r\n"
               "  SYNC STOP | SYNC STATUS\r\n"
               "  STREAM START [<period_ms>] | STREAM STOP\r\n"
+              "  IMU READ\r\n"
               "  LED3 ON | LED3 OFF\r\n"
               "  HELP\r\n");
 }
@@ -160,7 +164,6 @@ static void cmd_motor(const char *args)
 
         UART_Sendf("MOTORCHECK,%d,pwm=%d,dur_ms=%d,delta=%ld,speed_cps=%ld\r\n",
                    m + 1, pwm_val, dur_ms, (long)delta, (long)spd);
-        HAL_Delay(300);
     } else {
         UART_Send("ERR MOTOR: RUN|STOP|CHECK\r\n");
     }
@@ -472,6 +475,17 @@ static void cmd_led3(const char *args)
     }
 }
 
+static void cmd_imu(const char *args)
+{
+    args = skip_spaces(args);
+    if (starts_with(args, "READ")) {
+        UART_Sendf("IMU,tilt_deg_x100=%d\r\n",
+                   (int)(IMU_GetTiltDeg() * 100.0f));
+    } else {
+        UART_Send("ERR IMU: READ\r\n");
+    }
+}
+
 /* ---- UART command callback ---- */
 void UART_ProcessCommand(const char *cmd)
 {
@@ -503,6 +517,7 @@ void UART_ProcessCommand(const char *cmd)
         cmd_sync(c + 4);
     }
     else if (starts_with(c, "STREAM"))    { cmd_stream(c + 6); }
+    else if (starts_with(c, "IMU"))       { cmd_imu(c + 3); }
     else if (starts_with(c, "LED3"))      { cmd_led3(c + 4); }
     else {
         UART_Sendf("ERR unknown command: %s\r\n", c);
@@ -576,6 +591,15 @@ int main(void)
 
     Sync_Init(&g_sync, g_speed, g_position, g_encoder, NUM_MOTORS);
 
+    /* Initialize IMU sensors and calibrate */
+    if (!IMU_L3GD20_Init()) {
+        UART_Send("ERR IMU GYRO init failed\r\n");
+    }
+    if (!IMU_LSM303_Init()) {
+        UART_Send("ERR IMU ACCEL init failed\r\n");
+    }
+    IMU_Filter_Init();   /* ~1 second gyro bias calibration */
+
     UART_Send("BOOT dual-motor-controller v0.1.0\r\n");
 
     while (1) {
@@ -590,6 +614,9 @@ int main(void)
         if ((now - last_control_ms) >= CONTROL_LOOP_MS) {
             float dt = (float)(now - last_control_ms) / 1000.0f;
             last_control_ms = now;
+
+            /* Update tilt angle first so balance controller (Phase 3) sees fresh data */
+            IMU_Filter_Update(dt);
 
             /* Sync controller modifies targets before individual ticks */
             if (g_sync.mode != SYNC_INACTIVE) {
