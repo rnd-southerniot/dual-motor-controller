@@ -1,4 +1,4 @@
-"""Gate-based verification runner.
+"""Gate-based verification runner for dual-motor controller.
 
 Usage:
     python -m host.gate_runner --port /dev/cu.usbmodem1403
@@ -23,7 +23,8 @@ from host.gates.gate_5_speed import Gate5Speed
 from host.gates.gate_6_position import Gate6Position
 from host.gates.gate_7_autotune import Gate7Autotune
 from host.gates.gate_8_dashboard import Gate8Dashboard
-from host.gates.gate_9_integration import Gate9Integration
+from host.gates.gate_9_sync import Gate9Sync
+from host.gates.gate_10_integration import Gate10Integration
 
 ALL_GATES: list[type[BaseGate]] = [
     Gate0Environment,
@@ -35,7 +36,8 @@ ALL_GATES: list[type[BaseGate]] = [
     Gate6Position,
     Gate7Autotune,
     Gate8Dashboard,
-    Gate9Integration,
+    Gate9Sync,
+    Gate10Integration,
 ]
 
 REPORT_DIR = Path("host/reports")
@@ -45,7 +47,7 @@ def run_gates(
     port: str,
     baud: int = 115200,
     start: int = 0,
-    end: int = 9,
+    end: int = 10,
     firmware_dir: str = "firmware",
 ) -> list[GateResult]:
     results: list[GateResult] = []
@@ -100,7 +102,7 @@ def main() -> None:
     parser.add_argument("--baud", type=int, default=115200)
     parser.add_argument("--gate", type=int, help="Run single gate")
     parser.add_argument("--start", type=int, default=0)
-    parser.add_argument("--end", type=int, default=9)
+    parser.add_argument("--end", type=int, default=10)
     parser.add_argument("--firmware-dir", default="firmware")
     args = parser.parse_args()
 

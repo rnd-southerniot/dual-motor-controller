@@ -12,6 +12,7 @@ typedef enum {
 } TelemetryMode;
 
 typedef struct {
+    uint8_t motor_id;       /* 1 or 2 */
     uint32_t timestamp_ms;
     TelemetryMode mode;
     float target;

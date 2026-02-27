@@ -1,4 +1,4 @@
-"""Gate 3: Encoder Test - count verify, CPR calibration, direction match."""
+"""Gate 3: Encoder Test - count verify, direction match for both motors."""
 
 from __future__ import annotations
 
@@ -26,57 +26,61 @@ class Gate3Encoder(BaseGate):
             time.sleep(0.5)
             link.poll_lines(timeout=0.3)
 
-            # Reset encoder
-            link.send_and_collect("ENCODER RESET", wait_s=0.3)
+            for motor_id in [1, 2]:
+                mid = str(motor_id)
 
-            # Forward motor check (PWM 600 to overcome dead zone)
-            lines = link.send_and_collect("MOTOR CHECK 600 1500", wait_s=2.5)
-            mc_line = next((l for l in lines if "MOTORCHECK" in l), None)
-            if mc_line:
-                mc = parse_motor_check(mc_line)
-                if mc:
-                    self.metric("fwd_delta", mc.delta)
-                    self.metric("fwd_speed_cps", mc.speed_cps)
-                    all_ok &= self.check("fwd encoder delta > 50", mc.delta > 50,
-                                         f"delta={mc.delta}")
-                    all_ok &= self.check("fwd direction positive", mc.delta > 0,
-                                         f"delta={mc.delta}")
+                # Reset encoder
+                link.send_and_collect(f"ENCODER {mid} RESET", wait_s=0.3)
+
+                # Forward motor check
+                lines = link.send_and_collect(f"MOTOR {mid} CHECK 600 1500", wait_s=2.5)
+                mc_line = next((l for l in lines if "MOTORCHECK" in l), None)
+                if mc_line:
+                    mc = parse_motor_check(mc_line)
+                    if mc:
+                        self.metric(f"m{mid}_fwd_delta", mc.delta)
+                        self.metric(f"m{mid}_fwd_speed_cps", mc.speed_cps)
+                        all_ok &= self.check(f"m{mid} fwd delta > 50", mc.delta > 50,
+                                             f"delta={mc.delta}")
+                        all_ok &= self.check(f"m{mid} fwd direction positive", mc.delta > 0,
+                                             f"delta={mc.delta}")
+                    else:
+                        all_ok &= self.check(f"m{mid} fwd parse", False, mc_line)
                 else:
-                    all_ok &= self.check("fwd parse", False, mc_line)
-            else:
-                all_ok &= self.check("fwd motor check", False, "no response")
+                    all_ok &= self.check(f"m{mid} fwd motor check", False, "no response")
 
-            time.sleep(0.5)
+                time.sleep(0.5)
 
-            # Reverse motor check (PWM 600 to overcome dead zone)
-            lines = link.send_and_collect("MOTOR CHECK -600 1500", wait_s=2.5)
-            mc_line = next((l for l in lines if "MOTORCHECK" in l), None)
-            if mc_line:
-                mc = parse_motor_check(mc_line)
-                if mc:
-                    self.metric("rev_delta", mc.delta)
-                    self.metric("rev_speed_cps", mc.speed_cps)
-                    all_ok &= self.check("rev encoder delta", abs(mc.delta) > 50,
-                                         f"delta={mc.delta}")
-                    all_ok &= self.check("rev direction negative", mc.delta < 0,
-                                         f"delta={mc.delta}")
+                # Reverse motor check
+                lines = link.send_and_collect(f"MOTOR {mid} CHECK -600 1500", wait_s=2.5)
+                mc_line = next((l for l in lines if "MOTORCHECK" in l), None)
+                if mc_line:
+                    mc = parse_motor_check(mc_line)
+                    if mc:
+                        self.metric(f"m{mid}_rev_delta", mc.delta)
+                        self.metric(f"m{mid}_rev_speed_cps", mc.speed_cps)
+                        all_ok &= self.check(f"m{mid} rev delta", abs(mc.delta) > 50,
+                                             f"delta={mc.delta}")
+                        all_ok &= self.check(f"m{mid} rev direction negative", mc.delta < 0,
+                                             f"delta={mc.delta}")
+                    else:
+                        all_ok &= self.check(f"m{mid} rev parse", False, mc_line)
                 else:
-                    all_ok &= self.check("rev parse", False, mc_line)
-            else:
-                all_ok &= self.check("rev motor check", False, "no response")
+                    all_ok &= self.check(f"m{mid} rev motor check", False, "no response")
 
-            # Read encoder
-            lines = link.send_and_collect("ENCODER READ", wait_s=0.3)
-            enc_line = next((l for l in lines if "ENCODER," in l), None)
-            if enc_line:
-                self.log(f"Encoder state: {enc_line}")
-                self.metric("encoder_read", enc_line)
+                # Read encoder
+                lines = link.send_and_collect(f"ENCODER {mid} READ", wait_s=0.3)
+                enc_line = next((l for l in lines if "ENCODER," in l), None)
+                if enc_line:
+                    self.log(f"Motor {mid} encoder state: {enc_line}")
+                    self.metric(f"m{mid}_encoder_read", enc_line)
 
         except Exception as e:
             all_ok = False
             self.check("connection", False, str(e))
         finally:
-            link.send_and_collect("MOTOR STOP", wait_s=0.3)
+            for mid in ["1", "2"]:
+                link.send_and_collect(f"MOTOR {mid} STOP", wait_s=0.3)
             link.disconnect()
 
         return self._make_result(all_ok, time.monotonic() - start)

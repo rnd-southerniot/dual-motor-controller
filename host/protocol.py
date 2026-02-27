@@ -1,4 +1,4 @@
-"""Parse and emit UART protocol messages."""
+"""Parse and emit UART protocol messages for dual-motor controller."""
 
 from __future__ import annotations
 
@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 
 @dataclass
 class TelemetryFrame:
+    motor_id: int = 1
     timestamp_ms: int = 0
     mode: str = "IDL"
     target: float = 0.0
@@ -19,7 +20,19 @@ class TelemetryFrame:
 
 
 @dataclass
+class SyncFrame:
+    timestamp_ms: int = 0
+    mode: str = "OFF"
+    target: float = 0.0
+    m1_actual: float = 0.0
+    m2_actual: float = 0.0
+    error: float = 0.0
+    coupling: float = 0.0
+
+
+@dataclass
 class MotorCheckResult:
+    motor_id: int = 1
     pwm: int = 0
     dur_ms: int = 0
     delta: int = 0
@@ -45,33 +58,64 @@ class GainsReport:
 
 
 def parse_telemetry(line: str) -> TelemetryFrame | None:
+    """Parse TEL,<motor_id>,<ms>,<mode>,... format."""
     if not line.startswith("TEL,"):
         return None
     parts = line[4:].split(",")
-    if len(parts) < 9:
+    if len(parts) < 10:
         return None
     try:
         return TelemetryFrame(
+            motor_id=int(parts[0]),
+            timestamp_ms=int(parts[1]),
+            mode=parts[2],
+            target=int(parts[3]) / 100.0,
+            actual=int(parts[4]) / 100.0,
+            error=int(parts[5]) / 100.0,
+            pwm=int(parts[6]),
+            count=int(parts[7]),
+            speed_cps=int(parts[8]) / 100.0,
+            iterm=int(parts[9]) / 100.0,
+        )
+    except (ValueError, IndexError):
+        return None
+
+
+def parse_sync(line: str) -> SyncFrame | None:
+    """Parse SYN,<ms>,<mode>,<target>,<m1>,<m2>,<err>,<coupling> format."""
+    if not line.startswith("SYN,"):
+        return None
+    parts = line[4:].split(",")
+    if len(parts) < 7:
+        return None
+    try:
+        return SyncFrame(
             timestamp_ms=int(parts[0]),
             mode=parts[1],
             target=int(parts[2]) / 100.0,
-            actual=int(parts[3]) / 100.0,
-            error=int(parts[4]) / 100.0,
-            pwm=int(parts[5]),
-            count=int(parts[6]),
-            speed_cps=int(parts[7]) / 100.0,
-            iterm=int(parts[8]) / 100.0,
+            m1_actual=int(parts[3]) / 100.0,
+            m2_actual=int(parts[4]) / 100.0,
+            error=int(parts[5]) / 100.0,
+            coupling=int(parts[6]) / 100.0,
         )
     except (ValueError, IndexError):
         return None
 
 
 def parse_motor_check(line: str) -> MotorCheckResult | None:
+    """Parse MOTORCHECK,<motor_id>,pwm=...,dur_ms=...,delta=...,speed_cps=... format."""
     if not line.startswith("MOTORCHECK,"):
         return None
     try:
-        kv = _parse_kv(line[len("MOTORCHECK,"):])
+        rest = line[len("MOTORCHECK,"):]
+        # First field is motor_id, rest are key=value pairs
+        first_comma = rest.find(",")
+        if first_comma == -1:
+            return None
+        motor_id = int(rest[:first_comma])
+        kv = _parse_kv(rest[first_comma + 1:])
         return MotorCheckResult(
+            motor_id=motor_id,
             pwm=int(kv.get("pwm", 0)),
             dur_ms=int(kv.get("dur_ms", 0)),
             delta=int(kv.get("delta", 0)),

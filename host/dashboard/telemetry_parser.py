@@ -1,6 +1,6 @@
 """Parse firmware UART lines into typed dictionaries.
 
-Handles line prefixes: TEL, STATUS, GAINS, PLANT, CTRL, MOTORCHECK, ENCODER,
+Handles line prefixes: TEL, SYN, STATUS, GAINS, PLANT, CTRL, MOTORCHECK, ENCODER,
 OK, ERR.  Returns ``None`` for lines that don't match any known prefix.
 """
 
@@ -25,6 +25,8 @@ def parse_line(line: str) -> dict | None:
 
     if line.startswith("TEL,"):
         return _parse_tel(line)
+    if line.startswith("SYN,"):
+        return _parse_syn(line)
     if line.startswith("STATUS,"):
         return _parse_status(line)
     if line.startswith("GAINS,"):
@@ -44,40 +46,71 @@ def parse_line(line: str) -> dict | None:
 
 
 # ---------------------------------------------------------------------------
-# TEL,timestamp,mode,target_x100,actual_x100,error_x100,pwm,count,speed_x100,iterm_x100
+# TEL,motor_id,timestamp,mode,target_x100,actual_x100,error_x100,pwm,count,speed_x100,iterm_x100
 # ---------------------------------------------------------------------------
 
 def _parse_tel(line: str) -> dict | None:
     parts = line[4:].split(",")
-    if len(parts) < 9:
+    if len(parts) < 10:
         return None
     try:
         return {
             "type": "tel",
-            "timestamp_ms": int(parts[0]),
-            "mode": parts[1],
-            "target": int(parts[2]) / 100.0,
-            "actual": int(parts[3]) / 100.0,
-            "error": int(parts[4]) / 100.0,
-            "pwm": int(parts[5]),
-            "count": int(parts[6]),
-            "speed_cps": int(parts[7]) / 100.0,
-            "iterm": int(parts[8]) / 100.0,
+            "motor_id": int(parts[0]),
+            "timestamp_ms": int(parts[1]),
+            "mode": parts[2],
+            "target": int(parts[3]) / 100.0,
+            "actual": int(parts[4]) / 100.0,
+            "error": int(parts[5]) / 100.0,
+            "pwm": int(parts[6]),
+            "count": int(parts[7]),
+            "speed_cps": int(parts[8]) / 100.0,
+            "iterm": int(parts[9]) / 100.0,
         }
     except (ValueError, IndexError):
         return None
 
 
 # ---------------------------------------------------------------------------
-# STATUS,mode=SPEED,speed_target=...,pos_target=...,count=...,
+# SYN,timestamp,mode,target_x100,m1_actual_x100,m2_actual_x100,error_x100,coupling_x100
+# ---------------------------------------------------------------------------
+
+def _parse_syn(line: str) -> dict | None:
+    parts = line[4:].split(",")
+    if len(parts) < 7:
+        return None
+    try:
+        return {
+            "type": "syn",
+            "timestamp_ms": int(parts[0]),
+            "mode": parts[1],
+            "target": int(parts[2]) / 100.0,
+            "m1_actual": int(parts[3]) / 100.0,
+            "m2_actual": int(parts[4]) / 100.0,
+            "error": int(parts[5]) / 100.0,
+            "coupling": int(parts[6]) / 100.0,
+        }
+    except (ValueError, IndexError):
+        return None
+
+
+# ---------------------------------------------------------------------------
+# STATUS,motor_id,mode=SPEED,speed_target=...,pos_target=...,count=...,
 #        speed_cps_x100=...,pwm=...,fault=...
 # ---------------------------------------------------------------------------
 
 def _parse_status(line: str) -> dict | None:
     try:
-        kv = _parse_kv(line[len("STATUS,"):])
+        rest = line[len("STATUS,"):]
+        # First field is motor_id, rest are kv pairs
+        first_comma = rest.find(",")
+        if first_comma == -1:
+            return None
+        motor_id = int(rest[:first_comma])
+        kv = _parse_kv(rest[first_comma + 1:])
         return {
             "type": "status",
+            "motor_id": motor_id,
             "mode": kv.get("mode", "IDLE"),
             "speed_target": int(kv.get("speed_target", 0)) / 100.0,
             "pos_target": int(kv.get("pos_target", 0)),
@@ -124,14 +157,20 @@ def _parse_plant(line: str) -> dict | None:
 
 
 # ---------------------------------------------------------------------------
-# MOTORCHECK,pwm=...,dur_ms=...,delta=...,speed_cps=...
+# MOTORCHECK,motor_id,pwm=...,dur_ms=...,delta=...,speed_cps=...
 # ---------------------------------------------------------------------------
 
 def _parse_motorcheck(line: str) -> dict | None:
     try:
-        kv = _parse_kv(line[len("MOTORCHECK,"):])
+        rest = line[len("MOTORCHECK,"):]
+        first_comma = rest.find(",")
+        if first_comma == -1:
+            return None
+        motor_id = int(rest[:first_comma])
+        kv = _parse_kv(rest[first_comma + 1:])
         return {
             "type": "motorcheck",
+            "motor_id": motor_id,
             "pwm": int(kv.get("pwm", 0)),
             "dur_ms": int(kv.get("dur_ms", 0)),
             "delta": int(kv.get("delta", 0)),
@@ -142,14 +181,20 @@ def _parse_motorcheck(line: str) -> dict | None:
 
 
 # ---------------------------------------------------------------------------
-# ENCODER,count=...,speed_cps_x100=...
+# ENCODER,motor_id,count=...,speed_cps_x100=...
 # ---------------------------------------------------------------------------
 
 def _parse_encoder(line: str) -> dict | None:
     try:
-        kv = _parse_kv(line[len("ENCODER,"):])
+        rest = line[len("ENCODER,"):]
+        first_comma = rest.find(",")
+        if first_comma == -1:
+            return None
+        motor_id = int(rest[:first_comma])
+        kv = _parse_kv(rest[first_comma + 1:])
         return {
             "type": "encoder",
+            "motor_id": motor_id,
             "count": int(kv.get("count", 0)),
             "speed_cps": int(kv.get("speed_cps_x100", 0)) / 100.0,
         }

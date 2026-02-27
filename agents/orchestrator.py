@@ -55,13 +55,20 @@ _AGENTS_DIR = Path(__file__).resolve().parent
 # ---------------------------------------------------------------------------
 
 class Orchestrator:
-    """Top-level auto-tune pipeline controller."""
+    """Top-level auto-tune pipeline controller.
+
+    Parameters
+    ----------
+    motor_id : int or str
+        Which motor(s) to tune: 1, 2, or "all" (both sequentially).
+    """
 
     def __init__(
         self,
         port: str,
         baud: int = 115200,
         *,
+        motor_id: int | str = 1,
         max_speed_cps: float = 600.0,
         max_position_counts: int = 500,
         step_pwm: float = 600.0,
@@ -69,6 +76,7 @@ class Orchestrator:
     ) -> None:
         self.port = port
         self.baud = baud
+        self.motor_id = motor_id
         self.max_speed = max_speed_cps
         self.max_position = max_position_counts
         self.step_pwm = step_pwm
@@ -93,42 +101,105 @@ class Orchestrator:
     def run(self) -> Dict[str, Any]:
         """Execute the complete auto-tune pipeline.
 
-        Returns a summary dict with all stage results.
+        When ``motor_id`` is ``"all"``, the pipeline runs for both motors
+        sequentially.  Returns a summary dict with all stage results.
         """
-        logger.info("Auto-tune pipeline starting on %s", self.port)
+        if self.motor_id == "all":
+            return self._run_all_motors()
+
+        mid = int(self.motor_id)
+        return self._run_single_motor(mid)
+
+    def _run_all_motors(self) -> Dict[str, Any]:
+        """Run the pipeline for both motors sequentially."""
+        logger.info("Auto-tune pipeline starting for ALL motors on %s", self.port)
+        results: Dict[str, Any] = {"status": "complete", "motors": {}}
+
+        try:
+            self.link.connect(self.port, self.baud)
+            time.sleep(1.0)
+            self.link.poll_lines(timeout=0.5)
+
+            for mid in [1, 2]:
+                logger.info("\n=== Motor %d Pipeline ===", mid)
+                self.plant = None
+                self._autotune_gains = None
+                self.final_gains = {}
+                self._stage_log = {}
+
+                self.session = TuningSession(
+                    self.link, self.workspace / f"motor_{mid}",
+                    motor_id=mid,
+                )
+
+                self._stage_system_id(mid)
+                initial_speed = self._stage_initial_gains(mid)
+                refined_speed = self._stage_speed_refinement(initial_speed)
+                self._stage_speed_validation(refined_speed)
+                position_gains = self._stage_position_tuning(refined_speed, mid)
+                self.final_gains = {**refined_speed, **position_gains}
+                report = self._stage_final_validation(mid)
+
+                results["motors"][mid] = {
+                    "plant": {
+                        "K": self.plant.K if self.plant else None,
+                        "tau": self.plant.tau if self.plant else None,
+                        "L": self.plant.L if self.plant else None,
+                    },
+                    "final_gains": self.final_gains,
+                    "validation_pass": report.get("overall_pass", False),
+                    "stages": dict(self._stage_log),
+                }
+
+            # Sync tuning after both motors are tuned
+            logger.info("\n=== Sync Tuning ===")
+            sync_result = self._stage_sync_tuning()
+            results["sync"] = sync_result
+
+            self._save_summary(results)
+            return results
+
+        except Exception as e:
+            logger.exception("Pipeline failed: %s", e)
+            self._save_summary({"error": str(e)})
+            return {"status": "error", "error": str(e)}
+        finally:
+            try:
+                for mid in [1, 2]:
+                    self.link.send(f"CTRL {mid} STOP")
+                self.link.send("SYNC STOP")
+                time.sleep(0.2)
+                self.link.send("STREAM STOP")
+            except Exception:
+                pass
+            self.link.disconnect()
+
+    def _run_single_motor(self, mid: int) -> Dict[str, Any]:
+        """Run the pipeline for a single motor."""
+        logger.info("Auto-tune pipeline starting for motor %d on %s", mid, self.port)
         logger.info("Workspace: %s", self.workspace)
 
         try:
             self.link.connect(self.port, self.baud)
             time.sleep(1.0)
-            self.link.poll_lines(timeout=0.5)  # drain boot messages
+            self.link.poll_lines(timeout=0.5)
 
-            self.session = TuningSession(self.link, self.workspace)
+            self.session = TuningSession(
+                self.link, self.workspace, motor_id=mid,
+            )
 
-            # Stage 1: System identification
-            self._stage_system_id()
-
-            # Stage 2: Initial gains
-            initial_speed = self._stage_initial_gains()
-
-            # Stage 3: Iterative speed refinement
+            self._stage_system_id(mid)
+            initial_speed = self._stage_initial_gains(mid)
             refined_speed = self._stage_speed_refinement(initial_speed)
-
-            # Stage 4: Speed cross-validation
             self._stage_speed_validation(refined_speed)
-
-            # Stage 5: Position tuning
-            position_gains = self._stage_position_tuning(refined_speed)
-
-            # Stage 6: Final validation
+            position_gains = self._stage_position_tuning(refined_speed, mid)
             self.final_gains = {**refined_speed, **position_gains}
-            report = self._stage_final_validation()
-
-            # Save session summary
+            report = self._stage_final_validation(mid)
             self._save_summary(report)
 
             return {
                 "status": "complete",
+                "motor_id": mid,
                 "workspace": str(self.workspace),
                 "plant": {
                     "K": self.plant.K if self.plant else None,
@@ -146,9 +217,8 @@ class Orchestrator:
             return {"status": "error", "error": str(e), "stages": self._stage_log}
 
         finally:
-            # Ensure motor is stopped
             try:
-                self.link.send("CTRL STOP")
+                self.link.send(f"CTRL {mid} STOP")
                 time.sleep(0.2)
                 self.link.send("STREAM STOP")
             except Exception:
@@ -160,12 +230,12 @@ class Orchestrator:
     # Stage 1: System identification
     # ------------------------------------------------------------------
 
-    def _stage_system_id(self) -> None:
+    def _stage_system_id(self, motor_id: int = 1) -> None:
         """Run firmware AUTOTUNE and extract plant model and/or gains."""
-        logger.info("=== Stage 1: System Identification ===")
+        logger.info("=== Stage 1: System Identification (motor %d) ===", motor_id)
 
         # Ensure motor is idle before starting autotune
-        self.link.send("CTRL STOP")
+        self.link.send(f"CTRL {motor_id} STOP")
         time.sleep(0.5)
         self.link.poll_lines(timeout=0.2)
 
@@ -174,7 +244,7 @@ class Orchestrator:
         # response, so we need a generous timeout.
         self.link.poll_lines(timeout=0.05)  # drain
         self.link.send(
-            f"AUTOTUNE SPEED STEP {int(self.step_pwm)} {self.step_duration_ms}"
+            f"AUTOTUNE {motor_id} SPEED STEP {int(self.step_pwm)} {self.step_duration_ms}"
         )
         lines: list[str] = []
         autotune_ok = False
@@ -243,9 +313,9 @@ class Orchestrator:
     # Stage 2: Initial gains
     # ------------------------------------------------------------------
 
-    def _stage_initial_gains(self) -> Dict[str, float]:
+    def _stage_initial_gains(self, motor_id: int = 1) -> Dict[str, float]:
         """Compute initial speed gains from the plant model or firmware."""
-        logger.info("=== Stage 2: Initial Gains ===")
+        logger.info("=== Stage 2: Initial Gains (motor %d) ===", motor_id)
 
         # Prefer firmware-computed gains when we have no plant model
         if self._autotune_gains is not None and self.plant is None:
@@ -304,8 +374,9 @@ class Orchestrator:
                 self.session.apply_gains(gains_dict)
                 time.sleep(0.2)
 
+                mid = self.session.motor_id
                 metrics = self.session.record_and_analyze(
-                    f"CTRL SPEED {int(self.step_pwm)}",
+                    f"CTRL {mid} SPEED {int(self.step_pwm)}",
                     duration_s=4.0,
                     target=self.step_pwm,
                 )
@@ -388,12 +459,12 @@ class Orchestrator:
     # Stage 5: Position tuning
     # ------------------------------------------------------------------
 
-    def _stage_position_tuning(self, locked_speed_gains: Dict[str, float]) -> Dict[str, float]:
+    def _stage_position_tuning(self, locked_speed_gains: Dict[str, float], motor_id: int = 1) -> Dict[str, float]:
         """Tune the position loop while keeping speed gains locked."""
-        logger.info("=== Stage 5: Position Loop Tuning ===")
+        logger.info("=== Stage 5: Position Loop Tuning (motor %d) ===", motor_id)
 
         # Start with firmware's position autotune as initial guess
-        lines = self.link.send_and_collect("AUTOTUNE POSITION", wait_s=3.0)
+        lines = self.link.send_and_collect(f"AUTOTUNE {motor_id} POSITION", wait_s=3.0)
         initial_pos = PositionGains(kp=1.0, ki=0.0, kd=0.1)  # conservative default
 
         for line in lines:
@@ -427,11 +498,11 @@ class Orchestrator:
                 time.sleep(0.2)
 
                 # Reset encoder before each trial
-                self.link.send_and_collect("ENCODER RESET", wait_s=0.3)
+                self.link.send_and_collect(f"ENCODER {motor_id} RESET", wait_s=0.3)
                 time.sleep(0.1)
 
                 metrics = self.session.record_and_analyze(
-                    f"CTRL POSITION {int(position_target)}",
+                    f"CTRL {motor_id} POSITION {int(position_target)}",
                     duration_s=5.0,
                     target=position_target,
                 )
@@ -480,9 +551,9 @@ class Orchestrator:
     # Stage 6: Final validation
     # ------------------------------------------------------------------
 
-    def _stage_final_validation(self) -> Dict[str, Any]:
+    def _stage_final_validation(self, motor_id: int = 1) -> Dict[str, Any]:
         """Run full cross-validation of both loops and save report."""
-        logger.info("=== Stage 6: Final Validation ===")
+        logger.info("=== Stage 6: Final Validation (motor %d) ===", motor_id)
 
         validator = Validator(
             self.session,
@@ -499,6 +570,112 @@ class Orchestrator:
         }
 
         return report.to_dict()
+
+    # ------------------------------------------------------------------
+    # Stage 7: Sync tuning (only in "all" mode)
+    # ------------------------------------------------------------------
+
+    def _stage_sync_tuning(self) -> Dict[str, Any]:
+        """Tune sync coupling PID by measuring cross-motor speed matching.
+
+        Runs SYNC SPEED at the max speed target and measures the average
+        speed difference between motor 1 and motor 2.  The firmware's
+        default coupling gains are usually adequate, so this stage just
+        validates sync performance rather than iterating.
+        """
+        logger.info("=== Stage 7: Sync Tuning ===")
+        from host.protocol import parse_telemetry
+
+        results: Dict[str, Any] = {}
+
+        try:
+            # Ensure both motors are stopped
+            for mid in [1, 2]:
+                self.link.send(f"CTRL {mid} STOP")
+            time.sleep(0.5)
+            self.link.poll_lines(timeout=0.2)
+
+            # Start streaming and sync speed mode
+            self.link.send(f"STREAM START 20")
+            time.sleep(0.2)
+            self.link.poll_lines(timeout=0.1)
+
+            target_speed = int(self.max_speed * 0.8)  # 80% of max
+            self.link.send(f"SYNC SPEED {target_speed}")
+            time.sleep(0.5)
+            self.link.poll_lines(timeout=0.1)  # drain transient
+
+            # Collect steady-state data
+            time.sleep(4.0)
+            lines = self.link.poll_lines(timeout=0.5)
+
+            m1_frames = [f for l in lines
+                         if (f := parse_telemetry(l)) and f.motor_id == 1]
+            m2_frames = [f for l in lines
+                         if (f := parse_telemetry(l)) and f.motor_id == 2]
+
+            if m1_frames and m2_frames:
+                m1_ss = m1_frames[-25:]
+                m2_ss = m2_frames[-25:]
+                n = min(len(m1_ss), len(m2_ss))
+                if n > 0:
+                    diffs = [abs(m1_ss[i].actual - m2_ss[i].actual) for i in range(n)]
+                    avg_diff = sum(diffs) / len(diffs)
+                    results["speed_sync_avg_diff"] = round(avg_diff, 2)
+                    results["speed_sync_pass"] = avg_diff < 25.0
+                    logger.info("Sync speed avg diff: %.1f cps (pass=%s)",
+                                avg_diff, avg_diff < 25.0)
+
+            self.link.send("SYNC STOP")
+            time.sleep(1.0)
+            self.link.poll_lines(timeout=0.3)
+
+            # Test position sync
+            for mid in [1, 2]:
+                self.link.send_and_collect(f"ENCODER {mid} RESET", wait_s=0.3)
+
+            self.link.send(f"SYNC POSITION 350")
+            time.sleep(8.0)
+            lines = self.link.poll_lines(timeout=0.5)
+
+            m1_frames = [f for l in lines
+                         if (f := parse_telemetry(l)) and f.motor_id == 1]
+            m2_frames = [f for l in lines
+                         if (f := parse_telemetry(l)) and f.motor_id == 2]
+
+            if m1_frames and m2_frames:
+                m1_last = m1_frames[-1]
+                m2_last = m2_frames[-1]
+                pos_diff = abs(m1_last.count - m2_last.count)
+                results["pos_sync_diff"] = pos_diff
+                results["pos_sync_pass"] = pos_diff < 30
+                logger.info("Sync position diff: %d counts (pass=%s)",
+                            pos_diff, pos_diff < 30)
+
+            self.link.send("SYNC STOP")
+            self.link.send("STREAM STOP")
+            time.sleep(0.5)
+            self.link.poll_lines(timeout=0.1)
+
+            results["overall_pass"] = (
+                results.get("speed_sync_pass", False) and
+                results.get("pos_sync_pass", False)
+            )
+
+        except Exception as e:
+            logger.error("Sync tuning failed: %s", e)
+            results["error"] = str(e)
+            results["overall_pass"] = False
+        finally:
+            self.link.send("SYNC STOP")
+            for mid in [1, 2]:
+                self.link.send(f"CTRL {mid} STOP")
+            self.link.send("STREAM STOP")
+            time.sleep(0.2)
+            self.link.poll_lines(timeout=0.1)
+
+        self._stage_log["sync_tuning"] = results
+        return results
 
     # ------------------------------------------------------------------
     # Helpers

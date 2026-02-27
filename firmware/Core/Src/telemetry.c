@@ -31,7 +31,8 @@ void Telemetry_SetStreaming(uint8_t enable, uint32_t period_ms)
 
 void Telemetry_Publish(const TelemetryFrame *frame)
 {
-    UART_Sendf("TEL,%lu,%s,%d,%d,%d,%d,%ld,%d,%d\r\n",
+    UART_Sendf("TEL,%d,%lu,%s,%d,%d,%d,%d,%ld,%d,%d\r\n",
+               (int)frame->motor_id,
                (unsigned long)frame->timestamp_ms,
                mode_str(frame->mode),
                (int)(frame->target * 100.0f),

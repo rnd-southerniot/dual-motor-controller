@@ -1,17 +1,21 @@
 #include "encoder.h"
+#include "motor_config.h"
 #include "board_config.h"
 
-void Encoder_Init(Encoder *enc)
+void Encoder_Init(Encoder *enc, const MotorConfig *cfg)
 {
     GPIO_InitTypeDef gpio = {0};
 
-    __HAL_RCC_GPIOC_CLK_ENABLE();
+    /* Store per-instance pin config */
+    enc->port  = cfg->enc_port;
+    enc->a_pin = cfg->enc_a_pin;
+    enc->b_pin = cfg->enc_b_pin;
 
-    /* Encoder pins: PC4 (Ch A), PC5 (Ch B) with pull-ups */
-    gpio.Pin  = ENCODER_A_PIN | ENCODER_B_PIN;
+    /* Encoder pins with pull-ups */
+    gpio.Pin  = cfg->enc_a_pin | cfg->enc_b_pin;
     gpio.Mode = GPIO_MODE_INPUT;
     gpio.Pull = GPIO_PULLUP;
-    HAL_GPIO_Init(ENCODER_GPIO_PORT, &gpio);
+    HAL_GPIO_Init(cfg->enc_port, &gpio);
 
     enc->count             = 0;
     enc->prev_count_sample = 0;
@@ -32,8 +36,8 @@ void Encoder_Poll(Encoder *enc, uint32_t now_ms)
 
     if (!enc->ready) return;
 
-    curr_a = (HAL_GPIO_ReadPin(ENCODER_GPIO_PORT, ENCODER_A_PIN) == GPIO_PIN_SET) ? 1U : 0U;
-    curr_b = (HAL_GPIO_ReadPin(ENCODER_GPIO_PORT, ENCODER_B_PIN) == GPIO_PIN_SET) ? 1U : 0U;
+    curr_a = (HAL_GPIO_ReadPin(enc->port, enc->a_pin) == GPIO_PIN_SET) ? 1U : 0U;
+    curr_b = (HAL_GPIO_ReadPin(enc->port, enc->b_pin) == GPIO_PIN_SET) ? 1U : 0U;
     raw = (uint8_t)((curr_a << 1U) | curr_b);
 
     if (!enc->prev_valid) {

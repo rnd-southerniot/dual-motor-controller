@@ -12,12 +12,21 @@
 /* APB1 timer clock = APB1 * 2 = 90 MHz (prescaler > 1) */
 #define APB1_TIMER_FREQ_HZ     90000000U
 
-/* ---- Motor PWM (TIM3 CH1 on PB4) ---- */
-#define MOTOR_PWM_GPIO_PORT     GPIOB
-#define MOTOR_PWM_PIN           GPIO_PIN_4
-#define MOTOR_PWM_AF            GPIO_AF2_TIM3
-#define MOTOR_PWM_TIMER         TIM3
-#define MOTOR_PWM_CHANNEL       TIM_CHANNEL_1
+/* ---- Motor 1 PWM (TIM3 CH1 on PB4) ---- */
+#define MOTOR1_PWM_GPIO_PORT    GPIOB
+#define MOTOR1_PWM_PIN          GPIO_PIN_4
+#define MOTOR1_PWM_AF           GPIO_AF2_TIM3
+#define MOTOR1_PWM_TIMER        TIM3
+#define MOTOR1_PWM_CHANNEL      TIM_CHANNEL_1
+
+/* ---- Motor 2 PWM (TIM4 CH1 on PD12) ---- */
+#define MOTOR2_PWM_GPIO_PORT    GPIOD
+#define MOTOR2_PWM_PIN          GPIO_PIN_12
+#define MOTOR2_PWM_AF           GPIO_AF2_TIM4
+#define MOTOR2_PWM_TIMER        TIM4
+#define MOTOR2_PWM_CHANNEL      TIM_CHANNEL_1
+
+/* ---- Common PWM parameters ---- */
 #define MOTOR_PWM_PRESCALER     0U
 #define MOTOR_PWM_PERIOD        4499U   /* 90 MHz / 4500 = 20 kHz */
 #define MOTOR_PWM_MIN_PERMILLE  (-1000)
@@ -25,15 +34,25 @@
 #define MOTOR_DEADZONE_PWM      430     /* Min PWM to overcome friction */
 #define MOTOR_DEADZONE_THRESH   30      /* Commands below this are treated as zero */
 
-/* ---- Motor direction (PA5=IN1, PA7=IN2) ---- */
-#define MOTOR_DIR_GPIO_PORT     GPIOA
-#define MOTOR_DIR_A_PIN         GPIO_PIN_5
-#define MOTOR_DIR_B_PIN         GPIO_PIN_7
+/* ---- Motor 1 direction (PA5=IN1, PA7=IN2) ---- */
+#define MOTOR1_DIR_GPIO_PORT    GPIOA
+#define MOTOR1_DIR_A_PIN        GPIO_PIN_5
+#define MOTOR1_DIR_B_PIN        GPIO_PIN_7
 
-/* ---- Encoder (PC4=ChA, PC5=ChB) ---- */
-#define ENCODER_GPIO_PORT       GPIOC
-#define ENCODER_A_PIN           GPIO_PIN_4
-#define ENCODER_B_PIN           GPIO_PIN_5
+/* ---- Motor 2 direction (PD14=IN1, PD15=IN2) ---- */
+#define MOTOR2_DIR_GPIO_PORT    GPIOD
+#define MOTOR2_DIR_A_PIN        GPIO_PIN_14
+#define MOTOR2_DIR_B_PIN        GPIO_PIN_15
+
+/* ---- Motor 1 encoder (PC4=ChA, PC5=ChB) ---- */
+#define MOTOR1_ENC_GPIO_PORT    GPIOC
+#define MOTOR1_ENC_A_PIN        GPIO_PIN_4
+#define MOTOR1_ENC_B_PIN        GPIO_PIN_5
+
+/* ---- Motor 2 encoder (PE9=ChA, PE11=ChB) ---- */
+#define MOTOR2_ENC_GPIO_PORT    GPIOE
+#define MOTOR2_ENC_A_PIN        GPIO_PIN_9
+#define MOTOR2_ENC_B_PIN        GPIO_PIN_11
 
 /* ---- UART (USART1: PA9=TX, PA10=RX) ---- */
 #define UART_INSTANCE           USART1

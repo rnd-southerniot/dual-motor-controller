@@ -46,6 +46,8 @@ APP_SRCS := \
   Core/Src/autotune.c \
   Core/Src/telemetry.c \
   Core/Src/safety.c \
+  Core/Src/motor_config.c \
+  Core/Src/sync_controller.c \
   Core/Src/startup.c \
   Core/Src/system_stm32f4xx.c
 

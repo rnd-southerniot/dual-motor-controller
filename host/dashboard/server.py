@@ -53,7 +53,7 @@ _ws_clients: set[WebSocket] = set()
 # FastAPI app
 # ---------------------------------------------------------------------------
 
-app = FastAPI(title="Speed-Position Controller Dashboard")
+app = FastAPI(title="Dual Motor Controller Dashboard")
 
 # Static files are mounted after argument parsing (see ``_mount_static``).
 

@@ -1,5 +1,6 @@
 #include "main.h"
 #include "board_config.h"
+#include "motor_config.h"
 #include "motor_driver.h"
 #include "encoder.h"
 #include "pid_controller.h"
@@ -9,18 +10,19 @@
 #include "autotune.h"
 #include "telemetry.h"
 #include "safety.h"
+#include "sync_controller.h"
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
 
-/* ---- Module instances ---- */
-static MotorDriver       g_motor;
-static Encoder           g_encoder;
-static SpeedController   g_speed;
-static PositionController g_position;
-static SafetyMonitor     g_safety;
+/* ---- Module instances (dual) ---- */
+static MotorDriver        g_motor[NUM_MOTORS];
+static Encoder            g_encoder[NUM_MOTORS];
+static SpeedController    g_speed[NUM_MOTORS];
+static PositionController g_position[NUM_MOTORS];
+static SafetyMonitor      g_safety[NUM_MOTORS];
 
-/* ---- Control mode ---- */
+/* ---- Control mode (per motor) ---- */
 typedef enum {
     MODE_IDLE = 0,
     MODE_SPEED,
@@ -28,7 +30,10 @@ typedef enum {
     MODE_OPEN_LOOP
 } ControlMode;
 
-static ControlMode g_mode = MODE_IDLE;
+static ControlMode g_mode[NUM_MOTORS] = { MODE_IDLE, MODE_IDLE };
+
+/* ---- Sync controller ---- */
+static SyncController g_sync;
 
 /* ---- Helpers ---- */
 static int starts_with(const char *str, const char *prefix)
@@ -45,6 +50,15 @@ static int parse_int(const char *str, int *val)
     return 1;
 }
 
+static int parse_float(const char *str, float *val)
+{
+    char *end;
+    float v = strtof(str, &end);
+    if (end == str) return 0;
+    *val = v;
+    return 1;
+}
+
 static const char *skip_spaces(const char *s)
 {
     while (*s == ' ') s++;
@@ -57,6 +71,21 @@ static const char *next_token(const char *s)
     return skip_spaces(s);
 }
 
+/* Parse motor ID from command args. Returns 0 or 1 (array index).
+ * If a motor ID (1 or 2) is found, *rest points past it.
+ * If no motor ID found, defaults to 0 (motor 1) and *rest = args. */
+static int parse_motor_id(const char *args, const char **rest)
+{
+    int id;
+    args = skip_spaces(args);
+    if (parse_int(args, &id) && (id == 1 || id == 2)) {
+        *rest = next_token(args);
+        return id - 1;  /* 0-indexed */
+    }
+    *rest = args;
+    return 0;  /* default to motor 1 */
+}
+
 /* ---- Command dispatch ---- */
 static void cmd_ping(void)
 {
@@ -67,14 +96,18 @@ static void cmd_help(void)
 {
     UART_Send("Commands:\r\n"
               "  PING\r\n"
-              "  MOTOR RUN <pwm> | MOTOR STOP | MOTOR CHECK <pwm> <ms>\r\n"
-              "  ENCODER READ | ENCODER RESET\r\n"
-              "  CTRL SPEED <cps> | CTRL POSITION <counts>\r\n"
-              "  CTRL STOP | CTRL STATUS\r\n"
-              "  CTRL GAINS SPEED <kp_x1000> <ki_x1000> [<kd_x1000>]\r\n"
-              "  CTRL GAINS POSITION <kp_x1000> [<ki_x1000>] <kd_x1000>\r\n"
-              "  AUTOTUNE SPEED [<method>] [<pwm>] [<ms>]\r\n"
-              "  AUTOTUNE POSITION\r\n"
+              "  MOTOR [1|2] RUN <pwm> | MOTOR [1|2] STOP\r\n"
+              "  MOTOR [1|2] CHECK <pwm> <ms>\r\n"
+              "  ENCODER [1|2] READ | ENCODER [1|2] RESET\r\n"
+              "  CTRL [1|2] SPEED <cps> | CTRL [1|2] POSITION <counts>\r\n"
+              "  CTRL [1|2] STOP | CTRL [1|2] STATUS\r\n"
+              "  CTRL [1|2] GAINS SPEED <kp_x1000> <ki_x1000> [<kd_x1000>]\r\n"
+              "  CTRL [1|2] GAINS POSITION <kp_x1000> [<ki_x1000>] <kd_x1000>\r\n"
+              "  AUTOTUNE [1|2] SPEED [<method>] [<pwm>] [<ms>]\r\n"
+              "  AUTOTUNE [1|2] POSITION\r\n"
+              "  SYNC SPEED <cps> | SYNC POSITION <counts>\r\n"
+              "  SYNC RATIO <ratio> <leader_cps>\r\n"
+              "  SYNC STOP | SYNC STATUS\r\n"
               "  STREAM START [<period_ms>] | STREAM STOP\r\n"
               "  LED3 ON | LED3 OFF\r\n"
               "  HELP\r\n");
@@ -82,49 +115,51 @@ static void cmd_help(void)
 
 static void cmd_motor(const char *args)
 {
+    const char *rest;
+    int m = parse_motor_id(args, &rest);
     int pwm_val, dur_ms;
     int32_t delta;
 
-    args = skip_spaces(args);
+    rest = skip_spaces(rest);
 
-    if (starts_with(args, "RUN")) {
-        args = next_token(args);
-        if (!parse_int(args, &pwm_val)) {
+    if (starts_with(rest, "RUN")) {
+        rest = next_token(rest);
+        if (!parse_int(rest, &pwm_val)) {
             UART_Send("ERR MOTOR RUN requires <pwm>\r\n");
             return;
         }
-        g_mode = MODE_OPEN_LOOP;
-        Motor_SetOutput(&g_motor, (int16_t)pwm_val);
-        UART_Sendf("OK MOTOR RUN %d\r\n", pwm_val);
-    } else if (starts_with(args, "STOP")) {
-        g_mode = MODE_IDLE;
-        Motor_Stop(&g_motor);
-        UART_Send("OK MOTOR STOP\r\n");
-    } else if (starts_with(args, "DEBUG")) {
-        Motor_DebugDump(&g_motor);
-    } else if (starts_with(args, "CHECK")) {
-        args = next_token(args);
+        g_mode[m] = MODE_OPEN_LOOP;
+        Motor_SetOutput(&g_motor[m], (int16_t)pwm_val);
+        UART_Sendf("OK MOTOR %d RUN %d\r\n", m + 1, pwm_val);
+    } else if (starts_with(rest, "STOP")) {
+        g_mode[m] = MODE_IDLE;
+        Motor_Stop(&g_motor[m]);
+        UART_Sendf("OK MOTOR %d STOP\r\n", m + 1);
+    } else if (starts_with(rest, "DEBUG")) {
+        Motor_DebugDump(&g_motor[m]);
+    } else if (starts_with(rest, "CHECK")) {
+        rest = next_token(rest);
         pwm_val = 300;
         dur_ms = 1500;
-        parse_int(args, &pwm_val);
-        args = next_token(args);
-        parse_int(args, &dur_ms);
+        parse_int(rest, &pwm_val);
+        rest = next_token(rest);
+        parse_int(rest, &dur_ms);
 
-        Encoder_Reset(&g_encoder);
-        Motor_SetOutput(&g_motor, (int16_t)pwm_val);
+        Encoder_Reset(&g_encoder[m]);
+        Motor_SetOutput(&g_motor[m], (int16_t)pwm_val);
 
         uint32_t start = HAL_GetTick();
         while ((HAL_GetTick() - start) < (uint32_t)dur_ms) {
-            Encoder_Poll(&g_encoder, HAL_GetTick());
+            Encoder_Poll(&g_encoder[m], HAL_GetTick());
         }
-        Motor_Stop(&g_motor);
-        Encoder_Poll(&g_encoder, HAL_GetTick());
+        Motor_Stop(&g_motor[m]);
+        Encoder_Poll(&g_encoder[m], HAL_GetTick());
 
-        delta = Encoder_GetCount(&g_encoder);
+        delta = Encoder_GetCount(&g_encoder[m]);
         int32_t spd = (dur_ms > 0) ? (delta * 1000 / dur_ms) : 0;
 
-        UART_Sendf("MOTORCHECK,pwm=%d,dur_ms=%d,delta=%ld,speed_cps=%ld\r\n",
-                   pwm_val, dur_ms, (long)delta, (long)spd);
+        UART_Sendf("MOTORCHECK,%d,pwm=%d,dur_ms=%d,delta=%ld,speed_cps=%ld\r\n",
+                   m + 1, pwm_val, dur_ms, (long)delta, (long)spd);
         HAL_Delay(300);
     } else {
         UART_Send("ERR MOTOR: RUN|STOP|CHECK\r\n");
@@ -133,15 +168,19 @@ static void cmd_motor(const char *args)
 
 static void cmd_encoder(const char *args)
 {
-    args = skip_spaces(args);
+    const char *rest;
+    int m = parse_motor_id(args, &rest);
 
-    if (starts_with(args, "READ")) {
-        UART_Sendf("ENCODER,count=%ld,speed_cps_x100=%d\r\n",
-                   (long)Encoder_GetCount(&g_encoder),
-                   (int)(Encoder_GetSpeedCPS(&g_encoder) * 100.0f));
-    } else if (starts_with(args, "RESET")) {
-        Encoder_Reset(&g_encoder);
-        UART_Send("OK ENCODER RESET\r\n");
+    rest = skip_spaces(rest);
+
+    if (starts_with(rest, "READ")) {
+        UART_Sendf("ENCODER,%d,count=%ld,speed_cps_x100=%d\r\n",
+                   m + 1,
+                   (long)Encoder_GetCount(&g_encoder[m]),
+                   (int)(Encoder_GetSpeedCPS(&g_encoder[m]) * 100.0f));
+    } else if (starts_with(rest, "RESET")) {
+        Encoder_Reset(&g_encoder[m]);
+        UART_Sendf("OK ENCODER %d RESET\r\n", m + 1);
     } else {
         UART_Send("ERR ENCODER: READ|RESET\r\n");
     }
@@ -149,86 +188,88 @@ static void cmd_encoder(const char *args)
 
 static void cmd_ctrl(const char *args)
 {
+    const char *rest;
+    int m = parse_motor_id(args, &rest);
     int val;
 
-    args = skip_spaces(args);
+    rest = skip_spaces(rest);
 
-    if (starts_with(args, "SPEED")) {
-        args = next_token(args);
-        if (!parse_int(args, &val)) {
+    if (starts_with(rest, "SPEED")) {
+        rest = next_token(rest);
+        if (!parse_int(rest, &val)) {
             UART_Send("ERR CTRL SPEED requires <cps>\r\n");
             return;
         }
-        g_mode = MODE_SPEED;
-        Position_Stop(&g_position);
-        Speed_SetTarget(&g_speed, (float)val);
-        UART_Sendf("OK CTRL SPEED %d\r\n", val);
-    } else if (starts_with(args, "POSITION")) {
-        args = next_token(args);
-        if (!parse_int(args, &val)) {
+        g_mode[m] = MODE_SPEED;
+        Position_Stop(&g_position[m]);
+        Speed_SetTarget(&g_speed[m], (float)val);
+        UART_Sendf("OK CTRL %d SPEED %d\r\n", m + 1, val);
+    } else if (starts_with(rest, "POSITION")) {
+        rest = next_token(rest);
+        if (!parse_int(rest, &val)) {
             UART_Send("ERR CTRL POSITION requires <counts>\r\n");
             return;
         }
-        g_mode = MODE_POSITION;
-        Position_SetTarget(&g_position, (int32_t)val);
-        UART_Sendf("OK CTRL POSITION %d\r\n", val);
-    } else if (starts_with(args, "STOP")) {
-        g_mode = MODE_IDLE;
-        Position_Stop(&g_position);
-        Speed_Stop(&g_speed);
-        UART_Send("OK CTRL STOP\r\n");
-    } else if (starts_with(args, "STATUS")) {
+        g_mode[m] = MODE_POSITION;
+        Position_SetTarget(&g_position[m], (int32_t)val);
+        UART_Sendf("OK CTRL %d POSITION %d\r\n", m + 1, val);
+    } else if (starts_with(rest, "STOP")) {
+        g_mode[m] = MODE_IDLE;
+        Position_Stop(&g_position[m]);
+        Speed_Stop(&g_speed[m]);
+        UART_Sendf("OK CTRL %d STOP\r\n", m + 1);
+    } else if (starts_with(rest, "STATUS")) {
         const char *mode_str = "IDLE";
-        if (g_mode == MODE_SPEED) mode_str = "SPEED";
-        else if (g_mode == MODE_POSITION) mode_str = "POSITION";
-        else if (g_mode == MODE_OPEN_LOOP) mode_str = "OPEN_LOOP";
+        if (g_mode[m] == MODE_SPEED) mode_str = "SPEED";
+        else if (g_mode[m] == MODE_POSITION) mode_str = "POSITION";
+        else if (g_mode[m] == MODE_OPEN_LOOP) mode_str = "OPEN_LOOP";
 
-        UART_Sendf("STATUS,mode=%s,speed_target=%d,pos_target=%ld,"
+        UART_Sendf("STATUS,%d,mode=%s,speed_target=%d,pos_target=%ld,"
                    "count=%ld,speed_cps_x100=%d,pwm=%d,fault=%d\r\n",
-                   mode_str,
-                   (int)(Speed_GetTarget(&g_speed) * 100.0f),
-                   (long)g_position.target_counts,
-                   (long)Encoder_GetCount(&g_encoder),
-                   (int)(Encoder_GetSpeedCPS(&g_encoder) * 100.0f),
-                   (int)Motor_GetPWM(&g_motor),
-                   (int)Safety_GetFault(&g_safety));
-    } else if (starts_with(args, "GAINS")) {
-        args = next_token(args);
-        if (starts_with(args, "SPEED")) {
+                   m + 1, mode_str,
+                   (int)(Speed_GetTarget(&g_speed[m]) * 100.0f),
+                   (long)g_position[m].target_counts,
+                   (long)Encoder_GetCount(&g_encoder[m]),
+                   (int)(Encoder_GetSpeedCPS(&g_encoder[m]) * 100.0f),
+                   (int)Motor_GetPWM(&g_motor[m]),
+                   (int)Safety_GetFault(&g_safety[m]));
+    } else if (starts_with(rest, "GAINS")) {
+        rest = next_token(rest);
+        if (starts_with(rest, "SPEED")) {
             int kp_x1000, ki_x1000, kd_x1000 = 0;
-            args = next_token(args);
-            if (!parse_int(args, &kp_x1000)) {
+            rest = next_token(rest);
+            if (!parse_int(rest, &kp_x1000)) {
                 UART_Send("ERR CTRL GAINS SPEED requires <kp_x1000> <ki_x1000>\r\n");
                 return;
             }
-            args = next_token(args);
-            if (!parse_int(args, &ki_x1000)) {
+            rest = next_token(rest);
+            if (!parse_int(rest, &ki_x1000)) {
                 UART_Send("ERR CTRL GAINS SPEED requires <ki_x1000>\r\n");
                 return;
             }
-            args = next_token(args);
-            parse_int(args, &kd_x1000);
+            rest = next_token(rest);
+            parse_int(rest, &kd_x1000);
 
-            Speed_SetGains(&g_speed,
+            Speed_SetGains(&g_speed[m],
                            (float)kp_x1000 / 1000.0f,
                            (float)ki_x1000 / 1000.0f,
                            (float)kd_x1000 / 1000.0f);
-            UART_Sendf("OK GAINS SPEED kp=%d ki=%d kd=%d\r\n",
-                       kp_x1000, ki_x1000, kd_x1000);
-        } else if (starts_with(args, "POSITION")) {
+            UART_Sendf("OK GAINS %d SPEED kp=%d ki=%d kd=%d\r\n",
+                       m + 1, kp_x1000, ki_x1000, kd_x1000);
+        } else if (starts_with(rest, "POSITION")) {
             int kp_x1000, ki_x1000 = 0, kd_x1000;
-            args = next_token(args);
-            if (!parse_int(args, &kp_x1000)) {
+            rest = next_token(rest);
+            if (!parse_int(rest, &kp_x1000)) {
                 UART_Send("ERR CTRL GAINS POSITION requires <kp_x1000> <kd_x1000>\r\n");
                 return;
             }
-            args = next_token(args);
-            if (!parse_int(args, &kd_x1000)) {
+            rest = next_token(rest);
+            if (!parse_int(rest, &kd_x1000)) {
                 UART_Send("ERR requires at least kp and kd\r\n");
                 return;
             }
             /* Check if there's a third argument (ki was given) */
-            const char *third = next_token(args);
+            const char *third = next_token(rest);
             int tmp;
             if (parse_int(third, &tmp)) {
                 /* Three args: kp, ki, kd */
@@ -236,12 +277,12 @@ static void cmd_ctrl(const char *args)
                 kd_x1000 = tmp;
             }
 
-            Position_SetGains(&g_position,
+            Position_SetGains(&g_position[m],
                               (float)kp_x1000 / 1000.0f,
                               (float)ki_x1000 / 1000.0f,
                               (float)kd_x1000 / 1000.0f);
-            UART_Sendf("OK GAINS POSITION kp=%d ki=%d kd=%d\r\n",
-                       kp_x1000, ki_x1000, kd_x1000);
+            UART_Sendf("OK GAINS %d POSITION kp=%d ki=%d kd=%d\r\n",
+                       m + 1, kp_x1000, ki_x1000, kd_x1000);
         } else {
             UART_Send("ERR CTRL GAINS: SPEED|POSITION\r\n");
         }
@@ -252,77 +293,149 @@ static void cmd_ctrl(const char *args)
 
 static void cmd_autotune(const char *args)
 {
+    const char *rest;
+    int m = parse_motor_id(args, &rest);
     TuningResult result;
     PlantModel plant;
     int pwm_val = 400, dur_ms = 2000;
     uint8_t ok;
 
-    args = skip_spaces(args);
+    rest = skip_spaces(rest);
 
-    if (starts_with(args, "SPEED")) {
-        args = next_token(args);
+    if (starts_with(rest, "SPEED")) {
+        rest = next_token(rest);
 
         /* Check for method keyword */
         AutotuneMethod method = AUTOTUNE_METHOD_STEP;
-        if (starts_with(args, "RELAY")) {
+        if (starts_with(rest, "RELAY")) {
             method = AUTOTUNE_METHOD_RELAY;
-            args = next_token(args);
-        } else if (starts_with(args, "COHENCOON")) {
+            rest = next_token(rest);
+        } else if (starts_with(rest, "COHENCOON")) {
             method = AUTOTUNE_METHOD_COHEN_COON;
-            args = next_token(args);
-        } else if (starts_with(args, "STEP")) {
+            rest = next_token(rest);
+        } else if (starts_with(rest, "STEP")) {
             method = AUTOTUNE_METHOD_STEP;
-            args = next_token(args);
+            rest = next_token(rest);
         }
 
-        parse_int(args, &pwm_val);
-        args = next_token(args);
-        parse_int(args, &dur_ms);
+        parse_int(rest, &pwm_val);
+        rest = next_token(rest);
+        parse_int(rest, &dur_ms);
 
-        /* Stop any active control */
-        g_mode = MODE_IDLE;
-        Position_Stop(&g_position);
-        Speed_Stop(&g_speed);
+        /* Stop any active control on this motor */
+        g_mode[m] = MODE_IDLE;
+        Position_Stop(&g_position[m]);
+        Speed_Stop(&g_speed[m]);
 
         switch (method) {
             case AUTOTUNE_METHOD_RELAY:
-                ok = Autotune_RelayFeedback(&g_motor, &g_encoder,
+                ok = Autotune_RelayFeedback(&g_motor[m], &g_encoder[m],
                                             500.0f, (uint32_t)dur_ms,
                                             &result, &plant);
                 break;
             case AUTOTUNE_METHOD_COHEN_COON:
-                ok = Autotune_CohenCoon(&g_motor, &g_encoder,
+                ok = Autotune_CohenCoon(&g_motor[m], &g_encoder[m],
                                         (int16_t)pwm_val, (uint32_t)dur_ms,
                                         &result, &plant);
                 break;
             default:
-                ok = Autotune_Speed(&g_motor, &g_encoder,
+                ok = Autotune_Speed(&g_motor[m], &g_encoder[m],
                                     (int16_t)pwm_val, (uint32_t)dur_ms,
                                     &result, &plant);
                 break;
         }
 
         if (ok) {
-            Speed_SetGains(&g_speed, result.kp, result.ki, result.kd);
-            UART_Send("OK AUTOTUNE SPEED\r\n");
+            Speed_SetGains(&g_speed[m], result.kp, result.ki, result.kd);
+            UART_Sendf("OK AUTOTUNE %d SPEED\r\n", m + 1);
         } else {
-            UART_Send("ERR AUTOTUNE SPEED failed\r\n");
+            UART_Sendf("ERR AUTOTUNE %d SPEED failed\r\n", m + 1);
         }
-    } else if (starts_with(args, "POSITION")) {
+    } else if (starts_with(rest, "POSITION")) {
         TuningResult pos_result;
-        g_mode = MODE_IDLE;
-        Position_Stop(&g_position);
+        g_mode[m] = MODE_IDLE;
+        Position_Stop(&g_position[m]);
 
-        if (Autotune_Position(&g_motor, &g_encoder,
-                              g_speed.pid.kp, g_speed.pid.ki,
+        if (Autotune_Position(&g_motor[m], &g_encoder[m],
+                              g_speed[m].pid.kp, g_speed[m].pid.ki,
                               &pos_result)) {
-            Position_SetGains(&g_position, pos_result.kp, pos_result.ki, pos_result.kd);
-            UART_Send("OK AUTOTUNE POSITION\r\n");
+            Position_SetGains(&g_position[m], pos_result.kp, pos_result.ki, pos_result.kd);
+            UART_Sendf("OK AUTOTUNE %d POSITION\r\n", m + 1);
         } else {
-            UART_Send("ERR AUTOTUNE POSITION failed\r\n");
+            UART_Sendf("ERR AUTOTUNE %d POSITION failed\r\n", m + 1);
         }
     } else {
         UART_Send("ERR AUTOTUNE: SPEED|POSITION\r\n");
+    }
+}
+
+static void cmd_sync(const char *args)
+{
+    int val;
+    float fval;
+
+    args = skip_spaces(args);
+
+    if (starts_with(args, "SPEED")) {
+        args = next_token(args);
+        if (!parse_int(args, &val)) {
+            UART_Send("ERR SYNC SPEED requires <cps>\r\n");
+            return;
+        }
+        /* Both motors enter speed mode */
+        g_mode[0] = MODE_SPEED;
+        g_mode[1] = MODE_SPEED;
+        Position_Stop(&g_position[0]);
+        Position_Stop(&g_position[1]);
+        Sync_StartSpeed(&g_sync, (float)val);
+        UART_Sendf("OK SYNC SPEED %d\r\n", val);
+    } else if (starts_with(args, "POSITION")) {
+        args = next_token(args);
+        if (!parse_int(args, &val)) {
+            UART_Send("ERR SYNC POSITION requires <counts>\r\n");
+            return;
+        }
+        g_mode[0] = MODE_POSITION;
+        g_mode[1] = MODE_POSITION;
+        Sync_StartPosition(&g_sync, (int32_t)val);
+        UART_Sendf("OK SYNC POSITION %d\r\n", val);
+    } else if (starts_with(args, "RATIO")) {
+        args = next_token(args);
+        if (!parse_float(args, &fval)) {
+            UART_Send("ERR SYNC RATIO requires <ratio> <leader_cps>\r\n");
+            return;
+        }
+        args = next_token(args);
+        if (!parse_int(args, &val)) {
+            UART_Send("ERR SYNC RATIO requires <leader_cps>\r\n");
+            return;
+        }
+        g_mode[0] = MODE_SPEED;
+        g_mode[1] = MODE_SPEED;
+        Position_Stop(&g_position[0]);
+        Position_Stop(&g_position[1]);
+        Sync_StartRatio(&g_sync, fval, (float)val);
+        UART_Sendf("OK SYNC RATIO %d %d\r\n", (int)(fval * 1000), val);
+    } else if (starts_with(args, "STOP")) {
+        Sync_Stop(&g_sync);
+        /* Stop both motors */
+        for (int i = 0; i < NUM_MOTORS; i++) {
+            g_mode[i] = MODE_IDLE;
+            Position_Stop(&g_position[i]);
+            Speed_Stop(&g_speed[i]);
+        }
+        UART_Send("OK SYNC STOP\r\n");
+    } else if (starts_with(args, "STATUS")) {
+        const char *mode_str = "INACTIVE";
+        if (g_sync.mode == SYNC_SPEED) mode_str = "SPEED";
+        else if (g_sync.mode == SYNC_POSITION) mode_str = "POSITION";
+        else if (g_sync.mode == SYNC_RATIO) mode_str = "RATIO";
+        UART_Sendf("SYNC_STATUS,mode=%s,target=%d,ratio_x1000=%d\r\n",
+                   mode_str,
+                   (int)(g_sync.target * 100),
+                   (int)(g_sync.ratio * 1000));
+    } else {
+        UART_Send("ERR SYNC: SPEED|POSITION|RATIO|STOP|STATUS\r\n");
     }
 }
 
@@ -364,14 +477,31 @@ void UART_ProcessCommand(const char *cmd)
 {
     const char *c = skip_spaces(cmd);
 
-    Safety_NotifyCommand(&g_safety, HAL_GetTick());
+    /* Notify safety on both motors */
+    uint32_t now = HAL_GetTick();
+    for (int i = 0; i < NUM_MOTORS; i++) {
+        Safety_NotifyCommand(&g_safety[i], now);
+    }
 
     if (starts_with(c, "PING"))           { cmd_ping(); }
     else if (starts_with(c, "HELP"))      { cmd_help(); }
-    else if (starts_with(c, "MOTOR"))     { g_safety.motor_commanded = 1; cmd_motor(c + 5); }
+    else if (starts_with(c, "MOTOR")) {
+        for (int i = 0; i < NUM_MOTORS; i++) g_safety[i].motor_commanded = 1;
+        cmd_motor(c + 5);
+    }
     else if (starts_with(c, "ENCODER"))   { cmd_encoder(c + 7); }
-    else if (starts_with(c, "CTRL"))      { g_safety.motor_commanded = 1; cmd_ctrl(c + 4); }
-    else if (starts_with(c, "AUTOTUNE"))  { g_safety.motor_commanded = 1; cmd_autotune(c + 8); }
+    else if (starts_with(c, "CTRL")) {
+        for (int i = 0; i < NUM_MOTORS; i++) g_safety[i].motor_commanded = 1;
+        cmd_ctrl(c + 4);
+    }
+    else if (starts_with(c, "AUTOTUNE")) {
+        for (int i = 0; i < NUM_MOTORS; i++) g_safety[i].motor_commanded = 1;
+        cmd_autotune(c + 8);
+    }
+    else if (starts_with(c, "SYNC")) {
+        for (int i = 0; i < NUM_MOTORS; i++) g_safety[i].motor_commanded = 1;
+        cmd_sync(c + 4);
+    }
     else if (starts_with(c, "STREAM"))    { cmd_stream(c + 6); }
     else if (starts_with(c, "LED3"))      { cmd_led3(c + 4); }
     else {
@@ -379,11 +509,51 @@ void UART_ProcessCommand(const char *cmd)
     }
 }
 
+/* Build and publish a telemetry frame for one motor */
+static void publish_motor_telemetry(int m, uint32_t now)
+{
+    TelemetryFrame frame;
+    frame.motor_id     = (uint8_t)(m + 1);
+    frame.timestamp_ms = now;
+    frame.pwm          = Motor_GetPWM(&g_motor[m]);
+    frame.count        = Encoder_GetCount(&g_encoder[m]);
+    frame.speed_cps    = Encoder_GetSpeedCPS(&g_encoder[m]);
+    frame.iterm        = g_speed[m].pid.integral;
+
+    switch (g_mode[m]) {
+        case MODE_SPEED:
+            frame.mode   = TMODE_SPEED;
+            frame.target = Speed_GetTarget(&g_speed[m]);
+            frame.actual = frame.speed_cps;
+            frame.error  = frame.target - frame.actual;
+            break;
+        case MODE_POSITION:
+            frame.mode   = TMODE_POSITION;
+            frame.target = (float)g_position[m].target_counts;
+            frame.actual = (float)frame.count;
+            frame.error  = frame.target - frame.actual;
+            break;
+        case MODE_OPEN_LOOP:
+            frame.mode   = TMODE_OPEN_LOOP;
+            frame.target = (float)frame.pwm;
+            frame.actual = frame.speed_cps;
+            frame.error  = 0.0f;
+            break;
+        default:
+            frame.mode   = TMODE_IDLE;
+            frame.target = 0.0f;
+            frame.actual = frame.speed_cps;
+            frame.error  = 0.0f;
+            break;
+    }
+
+    Telemetry_Publish(&frame);
+}
+
 /* ---- Main ---- */
 int main(void)
 {
     uint32_t now;
-    uint32_t last_encoder_ms   = 0;
     uint32_t last_control_ms   = 0;
     uint32_t last_telemetry_ms = 0;
     uint32_t last_heartbeat_ms = 0;
@@ -395,90 +565,77 @@ int main(void)
     UART_Init();
     Telemetry_Init();
 
-    Motor_Init(&g_motor);
-    Encoder_Init(&g_encoder);
-    Speed_Init(&g_speed, &g_encoder, &g_motor);
-    Position_Init(&g_position, &g_speed, &g_encoder, &g_motor);
-    Safety_Init(&g_safety, &g_motor, &g_encoder);
+    /* Initialize all motor subsystems */
+    for (int i = 0; i < NUM_MOTORS; i++) {
+        Motor_Init(&g_motor[i], &g_motor_config[i]);
+        Encoder_Init(&g_encoder[i], &g_motor_config[i]);
+        Speed_Init(&g_speed[i], &g_encoder[i], &g_motor[i]);
+        Position_Init(&g_position[i], &g_speed[i], &g_encoder[i], &g_motor[i]);
+        Safety_Init(&g_safety[i], &g_motor[i], &g_encoder[i]);
+    }
 
-    UART_Send("BOOT speed-position-controller v0.1.0\r\n");
+    Sync_Init(&g_sync, g_speed, g_position, g_encoder, NUM_MOTORS);
+
+    UART_Send("BOOT dual-motor-controller v0.1.0\r\n");
 
     while (1) {
         now = HAL_GetTick();
 
-        /* Poll encoder every loop iteration for accurate counting.
-         * Speed estimation inside Encoder_Poll runs once per ms. */
-        Encoder_Poll(&g_encoder, now);
+        /* Poll encoders every loop iteration */
+        for (int i = 0; i < NUM_MOTORS; i++) {
+            Encoder_Poll(&g_encoder[i], now);
+        }
 
         /* 250 Hz control loop */
         if ((now - last_control_ms) >= CONTROL_LOOP_MS) {
             float dt = (float)(now - last_control_ms) / 1000.0f;
             last_control_ms = now;
 
-            if (g_mode == MODE_SPEED) {
-                Speed_Tick(&g_speed, dt);
-            } else if (g_mode == MODE_POSITION) {
-                Position_Tick(&g_position, dt);
-                if (Position_HasArrived(&g_position)) {
-                    g_mode = MODE_IDLE;
-                }
+            /* Sync controller modifies targets before individual ticks */
+            if (g_sync.mode != SYNC_INACTIVE) {
+                Sync_Tick(&g_sync, dt);
             }
 
-            /* Safety monitoring */
-            Safety_Tick(&g_safety, now,
-                        Motor_GetPWM(&g_motor),
-                        Encoder_GetSpeedCPS(&g_encoder),
-                        g_speed.pid.integral,
-                        g_speed.pid.integral_limit);
+            for (int i = 0; i < NUM_MOTORS; i++) {
+                if (g_mode[i] == MODE_SPEED) {
+                    Speed_Tick(&g_speed[i], dt);
+                } else if (g_mode[i] == MODE_POSITION) {
+                    Position_Tick(&g_position[i], dt);
+                    if (Position_HasArrived(&g_position[i])) {
+                        g_mode[i] = MODE_IDLE;
+                    }
+                }
 
-            if (Safety_GetFault(&g_safety) != FAULT_NONE) {
-                g_mode = MODE_IDLE;
-                Speed_Stop(&g_speed);
-                Position_Stop(&g_position);
-                UART_Sendf("ERR FAULT %d\r\n", (int)Safety_GetFault(&g_safety));
-                Safety_ClearFault(&g_safety);
+                /* Safety monitoring */
+                Safety_Tick(&g_safety[i], now,
+                            Motor_GetPWM(&g_motor[i]),
+                            Encoder_GetSpeedCPS(&g_encoder[i]),
+                            g_speed[i].pid.integral,
+                            g_speed[i].pid.integral_limit);
+
+                if (Safety_GetFault(&g_safety[i]) != FAULT_NONE) {
+                    g_mode[i] = MODE_IDLE;
+                    Speed_Stop(&g_speed[i]);
+                    Position_Stop(&g_position[i]);
+                    UART_Sendf("ERR FAULT %d motor=%d\r\n",
+                               (int)Safety_GetFault(&g_safety[i]), i + 1);
+                    Safety_ClearFault(&g_safety[i]);
+                }
             }
         }
 
-        /* 50 Hz telemetry streaming */
+        /* 50 Hz telemetry streaming — one TEL line per motor */
         if (Telemetry_IsStreaming() && (now - last_telemetry_ms) >= TELEMETRY_MS) {
             last_telemetry_ms = now;
 
-            TelemetryFrame frame;
-            frame.timestamp_ms = now;
-            frame.pwm = Motor_GetPWM(&g_motor);
-            frame.count = Encoder_GetCount(&g_encoder);
-            frame.speed_cps = Encoder_GetSpeedCPS(&g_encoder);
-            frame.iterm = g_speed.pid.integral;
-
-            switch (g_mode) {
-                case MODE_SPEED:
-                    frame.mode = TMODE_SPEED;
-                    frame.target = Speed_GetTarget(&g_speed);
-                    frame.actual = frame.speed_cps;
-                    frame.error = frame.target - frame.actual;
-                    break;
-                case MODE_POSITION:
-                    frame.mode = TMODE_POSITION;
-                    frame.target = (float)g_position.target_counts;
-                    frame.actual = (float)frame.count;
-                    frame.error = frame.target - frame.actual;
-                    break;
-                case MODE_OPEN_LOOP:
-                    frame.mode = TMODE_OPEN_LOOP;
-                    frame.target = (float)frame.pwm;
-                    frame.actual = frame.speed_cps;
-                    frame.error = 0.0f;
-                    break;
-                default:
-                    frame.mode = TMODE_IDLE;
-                    frame.target = 0.0f;
-                    frame.actual = frame.speed_cps;
-                    frame.error = 0.0f;
-                    break;
+            for (int i = 0; i < NUM_MOTORS; i++) {
+                publish_motor_telemetry(i, now);
             }
 
-            Telemetry_Publish(&frame);
+            /* Sync telemetry when active */
+            if (g_sync.mode != SYNC_INACTIVE) {
+                Sync_PublishTelemetry(&g_sync, now);
+            }
         }
 
         /* 4 Hz heartbeat */

@@ -1,8 +1,8 @@
 /**
- * Speed-Position Controller Dashboard
+ * Dual Motor Controller Dashboard
  *
- * WebSocket client with uPlot charting, ring-buffer telemetry storage,
- * and reconnection with exponential back-off.
+ * WebSocket client with uPlot charting, per-motor ring-buffer telemetry,
+ * sync mode controls, and reconnection with exponential back-off.
  */
 
 "use strict";
@@ -12,9 +12,13 @@
 // ---------------------------------------------------------------------------
 
 const RING_SIZE     = 6000;   // 2 min @ 50 Hz
-const RECONNECT_MS  = [1000, 2000, 4000, 8000, 15000]; // exponential back-off
-const CHART_IDS     = ["chart-speed", "chart-position", "chart-pwm", "chart-error"];
-const ENCODER_CPR   = 2231;  // measured: 4x quadrature decoding
+const RECONNECT_MS  = [1000, 2000, 4000, 8000, 15000];
+const ENCODER_CPR   = 2231;
+
+// Chart IDs per motor + sync
+const M1_CHART_IDS = ["chart-m1-speed", "chart-m1-position", "chart-m1-pwm", "chart-m1-error"];
+const M2_CHART_IDS = ["chart-m2-speed", "chart-m2-position", "chart-m2-pwm", "chart-m2-error"];
+const SYNC_CHART_ID = "chart-sync";
 
 // ---------------------------------------------------------------------------
 // State
@@ -26,18 +30,31 @@ let reconnTimer = null;
 let connected   = false;
 let recording   = false;
 let streaming   = false;
-let charts      = {};   // id -> { plot, data }
-let ringLen     = 0;    // current valid length inside ring buffers
+let charts      = {};   // id -> { plot, el }
 let rafPending  = false;
 
-// Ring buffers: one time array + one value array per chart
-const ring = {
-    time:     new Float64Array(RING_SIZE),
-    speed:    new Float64Array(RING_SIZE),
-    target:   new Float64Array(RING_SIZE),
-    position: new Float64Array(RING_SIZE),
-    pwm:      new Float64Array(RING_SIZE),
-    error:    new Float64Array(RING_SIZE),
+// Per-motor ring buffers
+function makeRing() {
+    return {
+        time:     new Float64Array(RING_SIZE),
+        speed:    new Float64Array(RING_SIZE),
+        target:   new Float64Array(RING_SIZE),
+        position: new Float64Array(RING_SIZE),
+        pwm:      new Float64Array(RING_SIZE),
+        error:    new Float64Array(RING_SIZE),
+        len:      0,
+    };
+}
+
+const rings = [makeRing(), makeRing()]; // index 0 = motor 1, index 1 = motor 2
+
+// Sync ring buffer
+const syncRing = {
+    time:    new Float64Array(RING_SIZE),
+    m1:      new Float64Array(RING_SIZE),
+    m2:      new Float64Array(RING_SIZE),
+    error:   new Float64Array(RING_SIZE),
+    len:     0,
 };
 
 // ---------------------------------------------------------------------------
@@ -58,6 +75,7 @@ const dom = {
     btnRefresh:    $("#btn-refresh-ports"),
     btnRecord:     $("#btn-record"),
     btnStream:     $("#btn-stream"),
+    motorSelect:   $("#motor-select"),
     modeSelect:    $("#mode-select"),
     targetInput:   $("#target-input"),
     btnStart:      $("#btn-start"),
@@ -67,6 +85,13 @@ const dom = {
     gainKd:        $("#gain-kd"),
     btnApplyGains: $("#btn-apply-gains"),
     btnAutotune:   $("#btn-autotune"),
+    // Sync controls
+    syncModeSelect:  $("#sync-mode-select"),
+    syncTargetInput: $("#sync-target-input"),
+    syncRatioInput:  $("#sync-ratio-input"),
+    syncRatioGroup:  $("#sync-ratio-group"),
+    btnSyncStart:    $("#btn-sync-start"),
+    btnSyncStop:     $("#btn-sync-stop"),
     recBadge:      $("#recording-badge"),
     recSamples:    $("#rec-samples"),
     unitSelect:    $("#unit-select"),
@@ -169,6 +194,8 @@ function setConnected(flag) {
     dom.btnStream.disabled     = !flag;
     dom.btnApplyGains.disabled = !flag;
     dom.btnAutotune.disabled   = !flag;
+    dom.btnSyncStart.disabled  = !flag;
+    dom.btnSyncStop.disabled   = !flag;
 }
 
 // ---------------------------------------------------------------------------
@@ -211,9 +238,7 @@ function openWebSocket() {
         }
     };
 
-    ws.onerror = () => {
-        // onclose will fire after this
-    };
+    ws.onerror = () => {};
 }
 
 function closeWebSocket() {
@@ -250,7 +275,13 @@ function wsSend(obj) {
 
 function onFrame(frame) {
     if (frame.type === "tel") {
-        pushSample(frame);
+        const idx = (frame.motor_id || 1) - 1;
+        if (idx === 0 || idx === 1) {
+            pushMotorSample(rings[idx], frame);
+            scheduleRender();
+        }
+    } else if (frame.type === "syn") {
+        pushSyncSample(frame);
         scheduleRender();
     } else if (frame.type === "gains") {
         onGainsFrame(frame);
@@ -261,11 +292,10 @@ function onFrame(frame) {
     }
 }
 
-function pushSample(f) {
-    const i = ringLen < RING_SIZE ? ringLen : RING_SIZE - 1;
+function pushMotorSample(ring, f) {
+    const i = ring.len < RING_SIZE ? ring.len : RING_SIZE - 1;
 
-    // If buffer is full, shift everything left by one
-    if (ringLen >= RING_SIZE) {
+    if (ring.len >= RING_SIZE) {
         ring.time.copyWithin(0, 1);
         ring.speed.copyWithin(0, 1);
         ring.target.copyWithin(0, 1);
@@ -274,18 +304,35 @@ function pushSample(f) {
         ring.error.copyWithin(0, 1);
     }
 
-    ring.time[i]     = f.timestamp_ms / 1000;  // seconds
+    ring.time[i]     = f.timestamp_ms / 1000;
     ring.speed[i]    = f.speed_cps;
     ring.target[i]   = f.target;
     ring.position[i] = f.count;
     ring.pwm[i]      = f.pwm;
     ring.error[i]    = f.error;
 
-    if (ringLen < RING_SIZE) ringLen++;
+    if (ring.len < RING_SIZE) ring.len++;
+}
+
+function pushSyncSample(f) {
+    const i = syncRing.len < RING_SIZE ? syncRing.len : RING_SIZE - 1;
+
+    if (syncRing.len >= RING_SIZE) {
+        syncRing.time.copyWithin(0, 1);
+        syncRing.m1.copyWithin(0, 1);
+        syncRing.m2.copyWithin(0, 1);
+        syncRing.error.copyWithin(0, 1);
+    }
+
+    syncRing.time[i]  = f.timestamp_ms / 1000;
+    syncRing.m1[i]    = f.m1_actual;
+    syncRing.m2[i]    = f.m2_actual;
+    syncRing.error[i] = f.error;
+
+    if (syncRing.len < RING_SIZE) syncRing.len++;
 }
 
 function onGainsFrame(f) {
-    // Populate gain inputs (values from firmware are already /1000)
     if (f.speed_kp !== undefined) {
         dom.gainKp.value = Math.round(f.speed_kp * 1000);
         dom.gainKi.value = Math.round((f.ki || 0) * 1000);
@@ -299,7 +346,8 @@ function onGainsFrame(f) {
 }
 
 function onStatusFrame(f) {
-    log("Status: mode=" + f.mode + " speed_target=" + f.speed_target +
+    log("M" + (f.motor_id || "?") + " Status: mode=" + f.mode +
+        " speed_target=" + f.speed_target +
         " pos_target=" + f.pos_target + " fault=" + f.fault);
 }
 
@@ -316,79 +364,88 @@ function scheduleRender() {
 
 function renderCharts() {
     rafPending = false;
-    if (ringLen === 0) return;
-
-    const time = ring.time.subarray(0, ringLen);
     const unit = dom.unitSelect.value;
 
-    // Speed chart: convert if RPM selected
-    if (unit === "rpm") {
-        const n = ringLen;
-        const spd = new Float64Array(n);
-        const tgt = new Float64Array(n);
-        const factor = 60 / ENCODER_CPR;
-        for (let i = 0; i < n; i++) {
-            spd[i] = ring.speed[i] * factor;
-            tgt[i] = ring.target[i] * factor;
+    // Render each motor's charts
+    for (let m = 0; m < 2; m++) {
+        const ring = rings[m];
+        const prefix = m === 0 ? "chart-m1" : "chart-m2";
+        const n = ring.len;
+        if (n === 0) continue;
+
+        const time = ring.time.subarray(0, n);
+
+        // Speed chart
+        if (unit === "rpm") {
+            const spd = new Float64Array(n);
+            const tgt = new Float64Array(n);
+            const factor = 60 / ENCODER_CPR;
+            for (let i = 0; i < n; i++) {
+                spd[i] = ring.speed[i] * factor;
+                tgt[i] = ring.target[i] * factor;
+            }
+            updateChart(prefix + "-speed", [time, spd, tgt]);
+        } else {
+            updateChart(prefix + "-speed", [time, ring.speed.subarray(0, n),
+                                                  ring.target.subarray(0, n)]);
         }
-        updateChart("chart-speed", [time, spd, tgt]);
-    } else {
-        updateChart("chart-speed", [time, ring.speed.subarray(0, ringLen),
-                                          ring.target.subarray(0, ringLen)]);
+
+        // Position chart
+        if (unit === "degrees") {
+            const pos = new Float64Array(n);
+            const factor = 360 / ENCODER_CPR;
+            for (let i = 0; i < n; i++) {
+                pos[i] = ring.position[i] * factor;
+            }
+            updateChart(prefix + "-position", [time, pos]);
+        } else {
+            updateChart(prefix + "-position", [time, ring.position.subarray(0, n)]);
+        }
+
+        updateChart(prefix + "-pwm",   [time, ring.pwm.subarray(0, n)]);
+        updateChart(prefix + "-error", [time, ring.error.subarray(0, n)]);
     }
 
-    // Position chart: convert if degrees selected
-    if (unit === "degrees") {
-        const n = ringLen;
-        const pos = new Float64Array(n);
-        const factor = 360 / ENCODER_CPR;
-        for (let i = 0; i < n; i++) {
-            pos[i] = ring.position[i] * factor;
-        }
-        updateChart("chart-position", [time, pos]);
-    } else {
-        updateChart("chart-position", [time, ring.position.subarray(0, ringLen)]);
+    // Sync chart
+    if (syncRing.len > 0) {
+        const n = syncRing.len;
+        const time = syncRing.time.subarray(0, n);
+        updateChart(SYNC_CHART_ID, [
+            time,
+            syncRing.m1.subarray(0, n),
+            syncRing.m2.subarray(0, n),
+            syncRing.error.subarray(0, n),
+        ]);
     }
-
-    updateChart("chart-pwm",   [time, ring.pwm.subarray(0, ringLen)]);
-    updateChart("chart-error", [time, ring.error.subarray(0, ringLen)]);
 }
 
 function updateChart(id, data) {
     const c = charts[id];
     if (!c) return;
-
-    // Convert TypedArrays to regular arrays for uPlot setData
     const plain = data.map((arr) => Array.from(arr));
     c.plot.setData(plain);
 }
 
 function createCharts() {
-    const containers = {};
-    CHART_IDS.forEach((id) => {
-        containers[id] = document.getElementById(id);
-    });
-
-    const baseOpts = (title, seriesDefs) => {
+    const baseOpts = (containerId, seriesDefs) => {
+        const el = document.getElementById(containerId);
         return {
-            width:  containers[title].clientWidth,
-            height: containers[title].clientHeight || 180,
+            width:  el.clientWidth,
+            height: el.clientHeight || 160,
             cursor: { show: true, drag: { x: true, y: false } },
-            scales: {
-                x: { time: false },
-            },
+            scales: { x: { time: false } },
             axes: [
                 {
                     stroke: "#5c6478",
                     grid: { stroke: "rgba(46,51,72,0.6)", width: 1 },
                     ticks: { stroke: "rgba(46,51,72,0.6)", width: 1 },
-                    font: "11px -apple-system, sans-serif",
+                    font: "10px -apple-system, sans-serif",
                 },
                 {
                     stroke: "#5c6478",
                     grid: { stroke: "rgba(46,51,72,0.6)", width: 1 },
                     ticks: { stroke: "rgba(46,51,72,0.6)", width: 1 },
-                    font: "11px -apple-system, sans-serif",
+                    font: "10px -apple-system, sans-serif",
                 },
             ],
             series: [
@@ -398,42 +455,62 @@ function createCharts() {
         };
     };
 
-    // Speed chart: actual + target
-    charts["chart-speed"] = makePlot("chart-speed", baseOpts("chart-speed", [
+    // Motor 1 charts
+    charts["chart-m1-speed"] = makePlot("chart-m1-speed", baseOpts("chart-m1-speed", [
         { label: "Actual", stroke: "rgb(79,125,247)", width: 1.5 },
         { label: "Target", stroke: "rgba(79,125,247,0.4)", width: 1, dash: [4, 4] },
     ]), 3);
 
-    // Position chart
-    charts["chart-position"] = makePlot("chart-position", baseOpts("chart-position", [
+    charts["chart-m1-position"] = makePlot("chart-m1-position", baseOpts("chart-m1-position", [
         { label: "Count", stroke: "rgb(52,211,153)", width: 1.5 },
     ]), 2);
 
-    // PWM chart
-    charts["chart-pwm"] = makePlot("chart-pwm", baseOpts("chart-pwm", [
+    charts["chart-m1-pwm"] = makePlot("chart-m1-pwm", baseOpts("chart-m1-pwm", [
         { label: "PWM", stroke: "rgb(251,191,36)", width: 1.5 },
     ]), 2);
 
-    // Error chart
-    charts["chart-error"] = makePlot("chart-error", baseOpts("chart-error", [
+    charts["chart-m1-error"] = makePlot("chart-m1-error", baseOpts("chart-m1-error", [
         { label: "Error", stroke: "rgb(248,113,113)", width: 1.5 },
     ]), 2);
+
+    // Motor 2 charts
+    charts["chart-m2-speed"] = makePlot("chart-m2-speed", baseOpts("chart-m2-speed", [
+        { label: "Actual", stroke: "rgb(139,92,246)", width: 1.5 },
+        { label: "Target", stroke: "rgba(139,92,246,0.4)", width: 1, dash: [4, 4] },
+    ]), 3);
+
+    charts["chart-m2-position"] = makePlot("chart-m2-position", baseOpts("chart-m2-position", [
+        { label: "Count", stroke: "rgb(45,212,191)", width: 1.5 },
+    ]), 2);
+
+    charts["chart-m2-pwm"] = makePlot("chart-m2-pwm", baseOpts("chart-m2-pwm", [
+        { label: "PWM", stroke: "rgb(253,186,116)", width: 1.5 },
+    ]), 2);
+
+    charts["chart-m2-error"] = makePlot("chart-m2-error", baseOpts("chart-m2-error", [
+        { label: "Error", stroke: "rgb(252,165,165)", width: 1.5 },
+    ]), 2);
+
+    // Sync chart
+    charts[SYNC_CHART_ID] = makePlot(SYNC_CHART_ID, baseOpts(SYNC_CHART_ID, [
+        { label: "M1", stroke: "rgb(79,125,247)", width: 1.5 },
+        { label: "M2", stroke: "rgb(139,92,246)", width: 1.5 },
+        { label: "Sync Err", stroke: "rgb(248,113,113)", width: 1.5, dash: [3, 3] },
+    ]), 4);
 }
 
 function makePlot(containerId, opts, numSeries) {
     const el = document.getElementById(containerId);
-    // Initial empty data
     const emptyData = [];
     for (let i = 0; i < numSeries; i++) emptyData.push([]);
     const plot = new uPlot(opts, emptyData, el);
     return { plot, el };
 }
 
-// Resize charts when window resizes
 function resizeCharts() {
     Object.values(charts).forEach(({ plot, el }) => {
         const w = el.clientWidth;
-        const h = el.clientHeight || 180;
+        const h = el.clientHeight || 160;
         plot.setSize({ width: w, height: h });
     });
 }
@@ -455,43 +532,81 @@ async function sendCommand(cmd) {
     }
 }
 
+function getMotorId() {
+    return dom.motorSelect.value;
+}
+
 function doStart() {
+    const mid  = getMotorId();
     const mode = dom.modeSelect.value;
     const raw  = parseFloat(dom.targetInput.value) || 0;
     const unit = dom.unitSelect.value;
     if (mode === "speed") {
         const cps = unit === "rpm" ? Math.round(raw * ENCODER_CPR / 60) : Math.round(raw);
-        sendCommand("CTRL SPEED " + cps);
+        sendCommand("CTRL " + mid + " SPEED " + cps);
     } else {
         const counts = unit === "degrees" ? Math.round(raw * ENCODER_CPR / 360) : Math.round(raw);
-        sendCommand("CTRL POSITION " + counts);
+        sendCommand("CTRL " + mid + " POSITION " + counts);
     }
 }
 
 function doStop() {
-    sendCommand("CTRL STOP");
+    const mid = getMotorId();
+    sendCommand("CTRL " + mid + " STOP");
 }
 
 function doApplyGains() {
+    const mid  = getMotorId();
     const mode = dom.modeSelect.value;
     const kp   = parseInt(dom.gainKp.value, 10) || 0;
     const ki   = parseInt(dom.gainKi.value, 10) || 0;
     const kd   = parseInt(dom.gainKd.value, 10) || 0;
     if (mode === "speed") {
-        sendCommand("CTRL GAINS SPEED " + kp + " " + ki + " " + kd);
+        sendCommand("CTRL " + mid + " GAINS SPEED " + kp + " " + ki + " " + kd);
     } else {
-        sendCommand("CTRL GAINS POSITION " + kp + " " + ki + " " + kd);
+        sendCommand("CTRL " + mid + " GAINS POSITION " + kp + " " + ki + " " + kd);
     }
 }
 
 function doAutotune() {
+    const mid  = getMotorId();
     const mode = dom.modeSelect.value;
     if (mode === "speed") {
-        sendCommand("AUTOTUNE SPEED");
+        sendCommand("AUTOTUNE " + mid + " SPEED");
     } else {
         log("Autotune is only supported for speed mode");
     }
 }
+
+// ---------------------------------------------------------------------------
+// Sync commands
+// ---------------------------------------------------------------------------
+
+function onSyncModeChange() {
+    const mode = dom.syncModeSelect.value;
+    dom.syncRatioGroup.style.display = mode === "ratio" ? "flex" : "none";
+}
+
+function doSyncStart() {
+    const mode   = dom.syncModeSelect.value;
+    const target = parseInt(dom.syncTargetInput.value, 10) || 0;
+    if (mode === "speed") {
+        sendCommand("SYNC SPEED " + target);
+    } else if (mode === "position") {
+        sendCommand("SYNC POSITION " + target);
+    } else if (mode === "ratio") {
+        const ratio = parseFloat(dom.syncRatioInput.value) || 1.0;
+        sendCommand("SYNC RATIO " + ratio + " " + target);
+    }
+}
+
+function doSyncStop() {
+    sendCommand("SYNC STOP");
+}
+
+// ---------------------------------------------------------------------------
+// Recording / streaming
+// ---------------------------------------------------------------------------
 
 async function toggleRecord() {
     if (!recording) {
@@ -553,18 +668,7 @@ function onUnitChange() {
     } else if (unit === "counts") {
         dom.positionUnitLabel.textContent = "counts";
     }
-    // Re-render charts with new unit scaling
-    if (ringLen > 0) scheduleRender();
-}
-
-/** Convert raw speed (cps) to display unit */
-function displaySpeed(cps) {
-    return dom.unitSelect.value === "rpm" ? cps * 60 / ENCODER_CPR : cps;
-}
-
-/** Convert raw position (counts) to display unit */
-function displayPosition(counts) {
-    return dom.unitSelect.value === "degrees" ? counts * 360 / ENCODER_CPR : counts;
+    if (rings[0].len > 0 || rings[1].len > 0) scheduleRender();
 }
 
 function toggleStream() {
@@ -584,7 +688,7 @@ function toggleStream() {
 }
 
 // ---------------------------------------------------------------------------
-// Periodic status poll (update recording sample count)
+// Periodic status poll
 // ---------------------------------------------------------------------------
 
 async function pollStatus() {
@@ -593,7 +697,6 @@ async function pollStatus() {
         if (data.recording) {
             dom.recSamples.textContent = data.recording_samples || 0;
         }
-        // If server reports connected but we are not, sync up
         if (data.connected && !connected) {
             setConnected(true);
             if (!ws) openWebSocket();
@@ -606,7 +709,6 @@ async function pollStatus() {
 // ---------------------------------------------------------------------------
 
 function init() {
-    // Charts
     createCharts();
     window.addEventListener("resize", debounce(resizeCharts, 200));
 
@@ -623,13 +725,14 @@ function init() {
     dom.modeSelect.addEventListener("change", onModeChange);
     dom.unitSelect.addEventListener("change", onUnitChange);
 
-    // Sync unit dropdown to initial mode
+    // Sync controls
+    dom.syncModeSelect.addEventListener("change", onSyncModeChange);
+    dom.btnSyncStart.addEventListener("click", doSyncStart);
+    dom.btnSyncStop.addEventListener("click", doSyncStop);
+    onSyncModeChange();
+
     onModeChange();
-
-    // Initial port list
     refreshPorts();
-
-    // Check if server already has a connection
     pollStatus();
     setInterval(pollStatus, 3000);
 

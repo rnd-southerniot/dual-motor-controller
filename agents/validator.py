@@ -126,8 +126,9 @@ class Validator:
                 logger.info("Validating %s: target=%d cps", label, target)
 
                 try:
+                    mid = self.session.motor_id
                     metrics = self.session.record_and_analyze(
-                        f"CTRL SPEED {target}",
+                        f"CTRL {mid} SPEED {target}",
                         duration_s=4.0,
                         target=float(target),
                     )
@@ -198,8 +199,9 @@ class Validator:
         self.session.apply_gains(gains)
         time.sleep(0.3)
 
+        mid = self.session.motor_id
         # Reset encoder before position tests
-        self.session.link.send_and_collect("ENCODER RESET", wait_s=0.3)
+        self.session.link.send_and_collect(f"ENCODER {mid} RESET", wait_s=0.3)
 
         for target in targets:
             label = f"position_{target:+d}"
@@ -207,11 +209,11 @@ class Validator:
 
             try:
                 # Reset encoder for each test
-                self.session.link.send_and_collect("ENCODER RESET", wait_s=0.3)
+                self.session.link.send_and_collect(f"ENCODER {mid} RESET", wait_s=0.3)
                 time.sleep(0.2)
 
                 metrics = self.session.record_and_analyze(
-                    f"CTRL POSITION {target}",
+                    f"CTRL {mid} POSITION {target}",
                     duration_s=5.0,
                     target=float(target),
                 )

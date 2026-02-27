@@ -44,7 +44,13 @@ void Board_GpioInit(void)
     __HAL_RCC_GPIOA_CLK_ENABLE();
     __HAL_RCC_GPIOB_CLK_ENABLE();
     __HAL_RCC_GPIOC_CLK_ENABLE();
+    __HAL_RCC_GPIOD_CLK_ENABLE();   /* Motor 2 PWM + direction */
+    __HAL_RCC_GPIOE_CLK_ENABLE();   /* Motor 2 encoder */
     __HAL_RCC_GPIOG_CLK_ENABLE();
+
+    /* Enable timer clocks for both motors */
+    __HAL_RCC_TIM3_CLK_ENABLE();    /* Motor 1 PWM */
+    __HAL_RCC_TIM4_CLK_ENABLE();    /* Motor 2 PWM */
 
     /* LEDs and button via BSP */
     BSP_LED_Init(STATUS_LED);

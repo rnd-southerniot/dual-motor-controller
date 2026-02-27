@@ -41,11 +41,13 @@ def _configure_logging(verbose: bool = False) -> None:
 
 def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Run the auto-tune pipeline for the speed-position controller.",
+        description="Run the auto-tune pipeline for the dual motor controller.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=(
             "Examples:\n"
             "  python agents/run_autotune.py --port /dev/cu.usbmodem1403\n"
+            "  python agents/run_autotune.py --port /dev/cu.usbmodem1403 --motor 2\n"
+            "  python agents/run_autotune.py --port /dev/cu.usbmodem1403 --motor all\n"
             "  python agents/run_autotune.py --port COM3 --baud 115200 --verbose\n"
         ),
     )
@@ -56,6 +58,10 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--baud", type=int, default=115200,
         help="Baud rate (default: 115200)",
+    )
+    parser.add_argument(
+        "--motor", default="1",
+        help="Motor to tune: 1, 2, or all (default: 1). 'all' tunes both motors and sync.",
     )
     parser.add_argument(
         "--max-speed", type=float, default=600.0,
@@ -155,11 +161,14 @@ def main(argv: list[str] | None = None) -> int:
     _configure_logging(args.verbose)
 
     logger = logging.getLogger("autotune")
-    logger.info("Starting auto-tune on port %s @ %d baud", args.port, args.baud)
+    motor_id = args.motor if args.motor == "all" else int(args.motor)
+    logger.info("Starting auto-tune on port %s @ %d baud (motor=%s)",
+                args.port, args.baud, motor_id)
 
     orchestrator = Orchestrator(
         port=args.port,
         baud=args.baud,
+        motor_id=motor_id,
         max_speed_cps=args.max_speed,
         max_position_counts=args.max_position,
         step_pwm=args.step_pwm,

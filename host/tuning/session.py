@@ -42,8 +42,11 @@ class TuningSession:
 
         session = TuningSession(link, workspace=Path("agents/workspace/run_01"))
         csv_path = session.run_profile(step_response(400, 3000))
-        metrics  = session.record_and_analyze("CTRL SPEED 400", duration_s=4.0)
+        metrics  = session.record_and_analyze("CTRL 1 SPEED 400", duration_s=4.0)
         ok       = session.apply_gains({"speed_kp": 0.35, "speed_ki": 2.1})
+
+    The ``motor_id`` parameter (1 or 2) is used to prefix motor-addressed
+    commands and to filter telemetry frames by motor ID.
     """
 
     def __init__(
@@ -51,11 +54,13 @@ class TuningSession:
         serial_link: SerialLink,
         workspace: Path,
         *,
+        motor_id: int = 1,
         stream_interval_ms: int = 20,
     ) -> None:
         self.link = serial_link
         self.workspace = Path(workspace)
         self.workspace.mkdir(parents=True, exist_ok=True)
+        self.motor_id = motor_id
         self.stream_interval_ms = stream_interval_ms
         self._csv_counter = 0
         self._last_gains: Dict[str, float] = {}
@@ -80,11 +85,11 @@ class TuningSession:
         csv_path = self.workspace / f"profile_{self._csv_counter:03d}.csv"
         frames: List[TelemetryFrame] = []
 
-        mode_cmd = "SPEED" if profile.mode == Mode.SPEED else "POSITION"
+        mid = self.motor_id
 
         try:
             # Start streaming
-            self._send("CTRL STOP")
+            self._send(f"CTRL {mid} STOP")
             time.sleep(0.2)
             self._send(f"STREAM START {self.stream_interval_ms}")
             time.sleep(0.2)
@@ -100,16 +105,16 @@ class TuningSession:
             while elapsed_ms <= total_ms:
                 sp = evaluate_profile_at(profile, elapsed_ms)
                 if profile.mode == Mode.SPEED:
-                    self._send(f"CTRL SPEED {int(round(sp))}")
+                    self._send(f"CTRL {mid} SPEED {int(round(sp))}")
                 else:
-                    self._send(f"CTRL POSITION {int(round(sp))}")
+                    self._send(f"CTRL {mid} POSITION {int(round(sp))}")
 
                 # Collect telemetry
                 time.sleep(update_interval_s)
                 lines = self.link.poll_lines(timeout=0.01)
                 for line in lines:
                     frame = parse_telemetry(line)
-                    if frame is not None:
+                    if frame is not None and frame.motor_id == mid:
                         frames.append(frame)
 
                 elapsed_ms = int((time.monotonic() - t_start) * 1000)
@@ -118,11 +123,11 @@ class TuningSession:
             time.sleep(0.2)
             for line in self.link.poll_lines(timeout=0.2):
                 frame = parse_telemetry(line)
-                if frame is not None:
+                if frame is not None and frame.motor_id == mid:
                     frames.append(frame)
 
         finally:
-            self._send("CTRL STOP")
+            self._send(f"CTRL {mid} STOP")
             time.sleep(0.2)
             self._send("STREAM STOP")
             time.sleep(0.1)
@@ -157,8 +162,10 @@ class TuningSession:
         csv_path = self.workspace / f"record_{self._csv_counter:03d}.csv"
         frames: List[TelemetryFrame] = []
 
+        mid = self.motor_id
+
         try:
-            self._send("CTRL STOP")
+            self._send(f"CTRL {mid} STOP")
             time.sleep(0.2)
             self._send(f"STREAM START {self.stream_interval_ms}")
             time.sleep(0.2)
@@ -171,18 +178,18 @@ class TuningSession:
                 time.sleep(0.05)
                 for line in self.link.poll_lines(timeout=0.01):
                     frame = parse_telemetry(line)
-                    if frame is not None:
+                    if frame is not None and frame.motor_id == mid:
                         frames.append(frame)
 
             # Drain remaining
             time.sleep(0.2)
             for line in self.link.poll_lines(timeout=0.2):
                 frame = parse_telemetry(line)
-                if frame is not None:
+                if frame is not None and frame.motor_id == mid:
                     frames.append(frame)
 
         finally:
-            self._send("CTRL STOP")
+            self._send(f"CTRL {mid} STOP")
             time.sleep(0.2)
             self._send("STREAM STOP")
             time.sleep(0.1)
@@ -227,6 +234,7 @@ class TuningSession:
         Returns True if the controller acknowledged all commands.
         """
         ok = True
+        mid = self.motor_id
 
         # --- Speed gains (batch) ---
         speed_kp = gains.get("speed_kp")
@@ -236,7 +244,7 @@ class TuningSession:
             kp_i = int(round(speed_kp * 1000))
             ki_i = int(round(speed_ki * 1000))
             kd_i = int(round((speed_kd or 0.0) * 1000))
-            cmd = f"CTRL GAINS SPEED {kp_i} {ki_i} {kd_i}"
+            cmd = f"CTRL {mid} GAINS SPEED {kp_i} {ki_i} {kd_i}"
             logger.debug("Sending: %s", cmd)
             lines = self.link.send_and_collect(cmd, wait_s=0.3)
             if not any(is_ok(l) for l in lines):
@@ -251,9 +259,9 @@ class TuningSession:
             ki_i = int(round((gains.get("pos_ki", 0.0)) * 1000))
             kd_i = int(round(pos_kd * 1000))
             if ki_i != 0:
-                cmd = f"CTRL GAINS POSITION {kp_i} {ki_i} {kd_i}"
+                cmd = f"CTRL {mid} GAINS POSITION {kp_i} {ki_i} {kd_i}"
             else:
-                cmd = f"CTRL GAINS POSITION {kp_i} {kd_i}"
+                cmd = f"CTRL {mid} GAINS POSITION {kp_i} {kd_i}"
             logger.debug("Sending: %s", cmd)
             lines = self.link.send_and_collect(cmd, wait_s=0.3)
             if not any(is_ok(l) for l in lines):

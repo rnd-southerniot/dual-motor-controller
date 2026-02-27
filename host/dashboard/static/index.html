@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Speed-Position Controller</title>
+    <title>Dual Motor Controller</title>
 
     <!-- uPlot (vendored) -->
     <link rel="stylesheet" href="lib/uPlot.min.css">
@@ -19,7 +19,7 @@
     <!-- Header                                                        -->
     <!-- ============================================================ -->
     <header class="header">
-        <h1>Speed-Position Controller</h1>
+        <h1>Dual Motor Controller</h1>
         <div class="header-right">
             <span class="recording-badge" id="recording-badge">
                 <span class="rec-dot"></span> REC
@@ -37,23 +37,53 @@
     <!-- ============================================================ -->
     <main class="main">
 
-        <!-- Charts (2x2 grid) -->
-        <section class="chart-grid">
-            <div class="chart-panel">
-                <h2>Speed (<span id="speed-unit-label">counts/s</span>)</h2>
-                <div class="chart-wrap" id="chart-speed"></div>
+        <!-- Dual-column charts: M1 left, M2 right -->
+        <section class="dual-chart-grid">
+            <div class="motor-column">
+                <h2 class="motor-column-title">Motor 1</h2>
+                <div class="chart-panel">
+                    <h2>Speed (<span id="speed-unit-label">counts/s</span>)</h2>
+                    <div class="chart-wrap" id="chart-m1-speed"></div>
+                </div>
+                <div class="chart-panel">
+                    <h2>Position (<span id="position-unit-label">counts</span>)</h2>
+                    <div class="chart-wrap" id="chart-m1-position"></div>
+                </div>
+                <div class="chart-panel">
+                    <h2>PWM Output</h2>
+                    <div class="chart-wrap" id="chart-m1-pwm"></div>
+                </div>
+                <div class="chart-panel">
+                    <h2>Error</h2>
+                    <div class="chart-wrap" id="chart-m1-error"></div>
+                </div>
             </div>
-            <div class="chart-panel">
-                <h2>Position (<span id="position-unit-label">counts</span>)</h2>
-                <div class="chart-wrap" id="chart-position"></div>
+            <div class="motor-column">
+                <h2 class="motor-column-title">Motor 2</h2>
+                <div class="chart-panel">
+                    <h2>Speed</h2>
+                    <div class="chart-wrap" id="chart-m2-speed"></div>
+                </div>
+                <div class="chart-panel">
+                    <h2>Position</h2>
+                    <div class="chart-wrap" id="chart-m2-position"></div>
+                </div>
+                <div class="chart-panel">
+                    <h2>PWM Output</h2>
+                    <div class="chart-wrap" id="chart-m2-pwm"></div>
+                </div>
+                <div class="chart-panel">
+                    <h2>Error</h2>
+                    <div class="chart-wrap" id="chart-m2-error"></div>
+                </div>
             </div>
+        </section>
+
+        <!-- Sync chart (full width) -->
+        <section class="sync-chart-section">
             <div class="chart-panel">
-                <h2>PWM Output</h2>
-                <div class="chart-wrap" id="chart-pwm"></div>
-            </div>
-            <div class="chart-panel">
-                <h2>Error</h2>
-                <div class="chart-wrap" id="chart-error"></div>
+                <h2>Sync (M1 vs M2)</h2>
+                <div class="chart-wrap" id="chart-sync"></div>
             </div>
         </section>
 
@@ -89,6 +119,13 @@
                 <h3>Control Mode</h3>
                 <div class="mode-controls">
                     <div class="mode-row">
+                        <div class="form-group">
+                            <label for="motor-select">Motor</label>
+                            <select id="motor-select">
+                                <option value="1">Motor 1</option>
+                                <option value="2">Motor 2</option>
+                            </select>
+                        </div>
                         <div class="form-group">
                             <label for="mode-select">Mode</label>
                             <select id="mode-select">
@@ -135,6 +172,35 @@
                 <div class="gains-actions">
                     <button class="btn btn-primary" id="btn-apply-gains" disabled>Apply</button>
                     <button class="btn btn-warning" id="btn-autotune" disabled>Autotune</button>
+                </div>
+            </div>
+
+            <!-- Sync controls -->
+            <div class="panel" id="panel-sync">
+                <h3>Sync Control</h3>
+                <div class="mode-controls">
+                    <div class="mode-row">
+                        <div class="form-group">
+                            <label for="sync-mode-select">Sync Mode</label>
+                            <select id="sync-mode-select">
+                                <option value="speed">Speed</option>
+                                <option value="position">Position</option>
+                                <option value="ratio">Ratio</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="sync-target-input">Target</label>
+                            <input type="number" id="sync-target-input" value="500" step="1">
+                        </div>
+                        <div class="form-group" id="sync-ratio-group" style="display:none">
+                            <label for="sync-ratio-input">Ratio</label>
+                            <input type="number" id="sync-ratio-input" value="0.5" step="0.1" min="0.1" max="10">
+                        </div>
+                    </div>
+                    <div class="mode-row">
+                        <button class="btn btn-success" id="btn-sync-start" disabled>Sync Start</button>
+                        <button class="btn btn-danger" id="btn-sync-stop" disabled>Sync Stop</button>
+                    </div>
                 </div>
             </div>
 
