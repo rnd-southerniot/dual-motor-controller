@@ -25,6 +25,7 @@ from host.gates.gate_7_autotune import Gate7Autotune
 from host.gates.gate_8_dashboard import Gate8Dashboard
 from host.gates.gate_9_sync import Gate9Sync
 from host.gates.gate_10_integration import Gate10Integration
+from host.gates.gate_11_imu import Gate11IMU
 
 ALL_GATES: list[type[BaseGate]] = [
     Gate0Environment,
@@ -38,6 +39,7 @@ ALL_GATES: list[type[BaseGate]] = [
     Gate8Dashboard,
     Gate9Sync,
     Gate10Integration,
+    Gate11IMU,
 ]
 
 REPORT_DIR = Path("host/reports")
@@ -47,7 +49,7 @@ def run_gates(
     port: str,
     baud: int = 115200,
     start: int = 0,
-    end: int = 10,
+    end: int = 11,
     firmware_dir: str = "firmware",
 ) -> list[GateResult]:
     results: list[GateResult] = []
@@ -102,7 +104,7 @@ def main() -> None:
     parser.add_argument("--baud", type=int, default=115200)
     parser.add_argument("--gate", type=int, help="Run single gate")
     parser.add_argument("--start", type=int, default=0)
-    parser.add_argument("--end", type=int, default=10)
+    parser.add_argument("--end", type=int, default=11)
     parser.add_argument("--firmware-dir", default="firmware")
     args = parser.parse_args()
 
