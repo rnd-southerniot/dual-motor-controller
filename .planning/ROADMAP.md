@@ -46,14 +46,12 @@ Plans:
   2. Tilt angle is stable within ±0.5° when the robot is held stationary for 10 seconds
   3. Tilt angle tracks correctly when robot is tilted by hand — forward tilt produces positive angle, backward tilt produces negative angle
   4. HAL_Delay(300) removed from cmd_motor() so the control loop cannot be frozen during balance operation
-**Plans**: TBD
+**Plans:** 3 plans
 
 Plans:
-- [ ] 02-01: Enable GPIOF and SPI5 clocks in board_config.c; implement imu_l3gd20.c with WHO_AM_I verify and raw gyro read
-- [ ] 02-02: Implement imu_lsm303.c — I2C3 at 400 kHz, WHO_AM_I verify, raw accelerometer read, g conversion
-- [ ] 02-03: Implement imu_filter.c — gyro bias calibration at boot (200 samples), complementary filter (0.98/0.02), IMU_GetTiltDeg()
-- [ ] 02-04: Add IMU READ UART command to uart_protocol.c; remove HAL_Delay(300) from cmd_motor(); add Gate 11 IMU test
-- [ ] 02-05: Validate angle estimate — hold robot stationary (±0.5° stability), tilt by hand (correct tracking direction)
+- [ ] 02-01-PLAN.md — Makefile updates (HAL SPI/I2C, 400kHz I2C), L3GD20 gyro driver, LSM303DLHC accel driver
+- [ ] 02-02-PLAN.md — Complementary filter (0.98/0.02 with gyro bias cal), main.c integration (boot init, 250Hz update, IMU READ command, HAL_Delay removal)
+- [ ] 02-03-PLAN.md — Gate 11 IMU test, hardware validation (stability and tilt direction)
 
 ### Phase 3: Balance Control Core
 **Goal**: The robot stands upright on two wheels for 30 or more consecutive seconds without falling
@@ -119,11 +117,11 @@ Phases execute strictly in order: 1 → 2 → 3 → 4 → 5. No phase can begin 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Hardware Validation | 0/4 | Planned | - |
-| 2. IMU and Angle Estimation | 0/5 | Not started | - |
+| 2. IMU and Angle Estimation | 0/3 | Planned | - |
 | 3. Balance Control Core | 0/7 | Not started | - |
 | 4. Drive and Steer | 0/5 | Not started | - |
 | 5. Tooling and Polish | 0/4 | Not started | - |
 
 ---
 *Roadmap created: 2026-03-01*
-*Last updated: 2026-03-01 after Phase 1 planning*
+*Last updated: 2026-03-01 after Phase 2 planning*
