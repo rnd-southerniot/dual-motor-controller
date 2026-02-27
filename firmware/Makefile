@@ -52,7 +52,8 @@ APP_SRCS := \
   Core/Src/system_stm32f4xx.c \
   Core/Src/imu_l3gd20.c \
   Core/Src/imu_lsm303.c \
-  Core/Src/imu_filter.c
+  Core/Src/imu_filter.c \
+  Core/Src/balance_controller.c
 
 # HAL driver sources (only what we need)
 HAL_SRCS := \
