@@ -49,10 +49,10 @@
 #define MOTOR1_ENC_A_PIN        GPIO_PIN_4
 #define MOTOR1_ENC_B_PIN        GPIO_PIN_5
 
-/* ---- Motor 2 encoder (PD7=ChA, PD11=ChB) ---- */
-#define MOTOR2_ENC_GPIO_PORT    GPIOD
-#define MOTOR2_ENC_A_PIN        GPIO_PIN_7
-#define MOTOR2_ENC_B_PIN        GPIO_PIN_11
+/* ---- Motor 2 encoder (PB9=ChA, PB8=ChB) ---- */
+#define MOTOR2_ENC_GPIO_PORT    GPIOB
+#define MOTOR2_ENC_A_PIN        GPIO_PIN_9
+#define MOTOR2_ENC_B_PIN        GPIO_PIN_8
 
 /* ---- UART (USART1: PA9=TX, PA10=RX) ---- */
 #define UART_INSTANCE           USART1
