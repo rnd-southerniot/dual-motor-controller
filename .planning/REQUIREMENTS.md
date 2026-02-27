@@ -14,11 +14,11 @@
 
 ### IMU Sensors
 
-- [ ] **IMU-01**: L3GD20 gyroscope initialized on SPI5 with WHO_AM_I verification
-- [ ] **IMU-02**: LSM303DLHC accelerometer initialized on I2C3 with WHO_AM_I verification
-- [ ] **IMU-03**: Gyro bias calibration runs at boot (200-sample static average)
-- [ ] **IMU-04**: Complementary filter fuses gyro + accel into stable tilt angle
-- [ ] **IMU-05**: IMU READ UART command returns current tilt angle
+- [x] **IMU-01**: L3GD20 gyroscope initialized on SPI5 with WHO_AM_I verification
+- [x] **IMU-02**: LSM303DLHC accelerometer initialized on I2C3 with WHO_AM_I verification
+- [x] **IMU-03**: Gyro bias calibration runs at boot (200-sample static average)
+- [x] **IMU-04**: Complementary filter fuses gyro + accel into stable tilt angle
+- [x] **IMU-05**: IMU READ UART command returns current tilt angle
 
 ### Balance Control
 
@@ -76,11 +76,11 @@
 | HW-02 | Phase 1 — Hardware Validation | Pending |
 | HW-03 | Phase 1 — Hardware Validation | Pending |
 | HW-04 | Phase 1 — Hardware Validation | Pending |
-| IMU-01 | Phase 2 — IMU and Angle Estimation | Pending |
-| IMU-02 | Phase 2 — IMU and Angle Estimation | Pending |
-| IMU-03 | Phase 2 — IMU and Angle Estimation | Pending |
-| IMU-04 | Phase 2 — IMU and Angle Estimation | Pending |
-| IMU-05 | Phase 2 — IMU and Angle Estimation | Pending |
+| IMU-01 | Phase 2 — IMU and Angle Estimation | Complete |
+| IMU-02 | Phase 2 — IMU and Angle Estimation | Complete |
+| IMU-03 | Phase 2 — IMU and Angle Estimation | Complete |
+| IMU-04 | Phase 2 — IMU and Angle Estimation | Complete |
+| IMU-05 | Phase 2 — IMU and Angle Estimation | Complete |
 | BAL-01 | Phase 3 — Balance Control Core | Pending |
 | BAL-02 | Phase 3 — Balance Control Core | Pending |
 | BAL-03 | Phase 3 — Balance Control Core | Pending |
@@ -102,4 +102,4 @@
 
 ---
 *Requirements defined: 2026-03-01*
-*Last updated: 2026-03-01 after roadmap creation — all 22 requirements mapped*
+*Last updated: 2026-03-01 after Phase 2 complete — IMU-01 through IMU-05 verified*

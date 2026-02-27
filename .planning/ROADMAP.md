@@ -13,7 +13,7 @@ This roadmap extends the existing dual-motor controller into a self-balancing tw
 Decimal phases appear between their surrounding integers in numeric order.
 
 - [ ] **Phase 1: Hardware Validation** - Motor 2 verified, chassis assembled, foundation confirmed for all downstream work
-- [ ] **Phase 2: IMU and Angle Estimation** - L3GD20 and LSM303DLHC initialized, complementary filter producing stable tilt angle
+- [x] **Phase 2: IMU and Angle Estimation** - L3GD20 and LSM303DLHC initialized, complementary filter producing stable tilt angle
 - [ ] **Phase 3: Balance Control Core** - Robot stands upright for 30+ seconds under PID control
 - [ ] **Phase 4: Drive and Steer** - Balanced robot drives forward/backward and turns on command
 - [ ] **Phase 5: Tooling and Polish** - Dashboard balance panel, diagnostic telemetry, gate tests
@@ -49,9 +49,9 @@ Plans:
 **Plans:** 3 plans
 
 Plans:
-- [ ] 02-01-PLAN.md — Makefile updates (HAL SPI/I2C, 400kHz I2C), L3GD20 gyro driver, LSM303DLHC accel driver
-- [ ] 02-02-PLAN.md — Complementary filter (0.98/0.02 with gyro bias cal), main.c integration (boot init, 250Hz update, IMU READ command, HAL_Delay removal)
-- [ ] 02-03-PLAN.md — Gate 11 IMU test, hardware validation (stability and tilt direction)
+- [x] 02-01-PLAN.md — Makefile updates (HAL SPI/I2C, 400kHz I2C), L3GD20 gyro driver, LSM303DLHC accel driver
+- [x] 02-02-PLAN.md — Complementary filter (0.98/0.02 with gyro bias cal), main.c integration (boot init, 250Hz update, IMU READ command, HAL_Delay removal)
+- [x] 02-03-PLAN.md — Gate 11 IMU test, hardware validation (stability and tilt direction)
 
 ### Phase 3: Balance Control Core
 **Goal**: The robot stands upright on two wheels for 30 or more consecutive seconds without falling
@@ -116,12 +116,12 @@ Phases execute strictly in order: 1 → 2 → 3 → 4 → 5. No phase can begin 
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Hardware Validation | 0/4 | Planned | - |
-| 2. IMU and Angle Estimation | 0/3 | Planned | - |
+| 1. Hardware Validation | 3/4 | In progress (01-04 deferred) | - |
+| 2. IMU and Angle Estimation | 3/3 | Complete | 2026-03-01 |
 | 3. Balance Control Core | 0/7 | Not started | - |
 | 4. Drive and Steer | 0/5 | Not started | - |
 | 5. Tooling and Polish | 0/4 | Not started | - |
 
 ---
 *Roadmap created: 2026-03-01*
-*Last updated: 2026-03-01 after Phase 2 planning*
+*Last updated: 2026-03-01 after Phase 2 execution complete*
