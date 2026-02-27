@@ -116,6 +116,8 @@ static void cmd_help(void)
               "  SYNC SPEED <cps> | SYNC POSITION <counts>\r\n"
               "  SYNC RATIO <ratio> <leader_cps>\r\n"
               "  SYNC STOP | SYNC STATUS\r\n"
+              "  BAL START | BAL STOP | BAL STATUS\r\n"
+              "  BAL TRIM <deg_x100> | BAL GAINS <kp_x1000> [<ki_x1000>] <kd_x1000>\r\n"
               "  STREAM START [<period_ms>] | STREAM STOP\r\n"
               "  IMU READ\r\n"
               "  LED3 ON | LED3 OFF\r\n"
@@ -491,6 +493,91 @@ static void cmd_imu(const char *args)
     }
 }
 
+/* ---- Balance telemetry ---- */
+static void publish_balance_telemetry(uint32_t now)
+{
+    const char *state_str = "IDL";
+    BalanceState st = Balance_GetState(&g_balance);
+    if (st == BAL_ARMING)    state_str = "ARM";
+    if (st == BAL_BALANCING) state_str = "BAL";
+    if (st == BAL_FALLEN)    state_str = "FLN";
+
+    UART_Sendf("BAL,%lu,%s,%d,%d,%d,%d\r\n",
+               (unsigned long)now,
+               state_str,
+               (int)(IMU_GetTiltDeg() * 100.0f),
+               (int)(Balance_GetSetpoint(&g_balance) * 100.0f),
+               (int)(Encoder_GetSpeedCPS(&g_encoder[0]) * 100.0f),
+               (int)(Encoder_GetSpeedCPS(&g_encoder[1]) * 100.0f));
+}
+
+/* ---- BAL command handler ---- */
+static void cmd_bal(const char *args)
+{
+    args = skip_spaces(args);
+
+    if (starts_with(args, "START")) {
+        Sync_Stop(&g_sync);
+        for (int i = 0; i < NUM_MOTORS; i++) {
+            g_mode[i] = MODE_BALANCE;
+            Position_Stop(&g_position[i]);
+            Speed_Stop(&g_speed[i]);
+            g_safety[i].motor_commanded = 1;
+            Safety_NotifyCommand(&g_safety[i], HAL_GetTick());
+        }
+        Balance_Start(&g_balance);
+        UART_Send("OK BAL START\r\n");
+
+    } else if (starts_with(args, "STOP")) {
+        Balance_Stop(&g_balance);
+        for (int i = 0; i < NUM_MOTORS; i++) {
+            g_mode[i] = MODE_IDLE;
+            Speed_Stop(&g_speed[i]);
+        }
+        UART_Send("OK BAL STOP\r\n");
+
+    } else if (starts_with(args, "TRIM")) {
+        int val;
+        args = next_token(args);
+        if (!parse_int(args, &val)) {
+            UART_Send("ERR BAL TRIM requires <deg_x100>\r\n");
+            return;
+        }
+        Balance_SetTrim(&g_balance, (float)val / 100.0f);
+        UART_Sendf("OK BAL TRIM %d\r\n", val);
+
+    } else if (starts_with(args, "GAINS")) {
+        int kp_x1000, ki_x1000 = 0, kd_x1000 = 0;
+        args = next_token(args);
+        if (!parse_int(args, &kp_x1000)) {
+            UART_Send("ERR BAL GAINS requires <kp_x1000> [<ki_x1000>] <kd_x1000>\r\n");
+            return;
+        }
+        args = next_token(args);
+        parse_int(args, &ki_x1000);
+        args = next_token(args);
+        parse_int(args, &kd_x1000);
+        Balance_SetGains(&g_balance,
+                         (float)kp_x1000 / 1000.0f,
+                         (float)ki_x1000 / 1000.0f,
+                         (float)kd_x1000 / 1000.0f);
+        UART_Sendf("OK BAL GAINS kp=%d ki=%d kd=%d\r\n", kp_x1000, ki_x1000, kd_x1000);
+
+    } else if (starts_with(args, "STATUS")) {
+        const char *state_str = "IDLE";
+        BalanceState st = Balance_GetState(&g_balance);
+        if (st == BAL_ARMING)    state_str = "ARMING";
+        if (st == BAL_BALANCING) state_str = "BALANCING";
+        if (st == BAL_FALLEN)    state_str = "FALLEN";
+        UART_Sendf("BAL_STATUS,state=%s,tilt_x100=%d,setpoint_x100=%d\r\n",
+                   state_str,
+                   (int)(IMU_GetTiltDeg() * 100.0f),
+                   (int)(Balance_GetSetpoint(&g_balance) * 100.0f));
+    } else {
+        UART_Send("ERR BAL: START|STOP|TRIM|GAINS|STATUS\r\n");
+    }
+}
+
 /* ---- UART command callback ---- */
 void UART_ProcessCommand(const char *cmd)
 {
@@ -520,6 +607,10 @@ void UART_ProcessCommand(const char *cmd)
     else if (starts_with(c, "SYNC")) {
         for (int i = 0; i < NUM_MOTORS; i++) g_safety[i].motor_commanded = 1;
         cmd_sync(c + 4);
+    }
+    else if (starts_with(c, "BAL")) {
+        for (int i = 0; i < NUM_MOTORS; i++) g_safety[i].motor_commanded = 1;
+        cmd_bal(c + 3);
     }
     else if (starts_with(c, "STREAM"))    { cmd_stream(c + 6); }
     else if (starts_with(c, "IMU"))       { cmd_imu(c + 3); }
@@ -685,6 +776,11 @@ int main(void)
             /* Sync telemetry when active */
             if (g_sync.mode != SYNC_INACTIVE) {
                 Sync_PublishTelemetry(&g_sync, now);
+            }
+
+            /* Balance telemetry when active */
+            if (g_mode[0] == MODE_BALANCE) {
+                publish_balance_telemetry(now);
             }
         }
 
