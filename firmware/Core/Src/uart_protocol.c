@@ -52,7 +52,9 @@ void UART_Init(void)
 void UART_Send(const char *str)
 {
     uint16_t len = (uint16_t)strlen(str);
-    HAL_UART_Transmit(&g_uart, (const uint8_t *)str, len, 50);
+    /* Use 200ms timeout so long responses like HELP (>500 bytes) don't truncate.
+     * At 115200 baud, 500 bytes = ~43ms; 50ms was too close to the boundary. */
+    HAL_UART_Transmit(&g_uart, (const uint8_t *)str, len, 200);
 }
 
 void UART_Sendf(const char *fmt, ...)
