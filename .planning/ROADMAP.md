@@ -25,7 +25,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 **Depends on**: Nothing (first phase)
 **Requirements**: HW-01, HW-02, HW-03, HW-04
 **Success Criteria** (what must be TRUE):
-  1. Gate 3 re-run returns Motor 2 encoder delta > 0 after physical rewire to PB7/PD4/PD5/PD7/PD11 pins
+  1. Gate 3 re-run returns Motor 2 encoder delta > 0 after physical rewire to PB7/PD4/PD5/PB9/PB8 pins
   2. Both motors spin in the correct relative directions — Motor 1 forward and Motor 2 forward produce vehicle forward motion
   3. I2C3 pins PA8/PC9 are confirmed conflict-free (no other peripheral claims them in board_config.h)
   4. Chassis is physically assembled with motors, board, and battery mounted, and robot can be held upright by hand

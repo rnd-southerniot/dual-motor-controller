@@ -19,8 +19,8 @@
 | Motor PWM | PB7 | TIM4_CH2 | AF2 | → DBH-12V #2 PWM/EN |
 | Motor DIR A | PD4 | GPIO output | - | → DBH-12V #2 IN1 |
 | Motor DIR B | PD5 | GPIO output | - | → DBH-12V #2 IN2 |
-| Encoder A | PD7 | GPIO input | - | Pull-up, quadrature Ch A |
-| Encoder B | PD11 | GPIO input | - | Pull-up, quadrature Ch B |
+| Encoder A | PB9 | GPIO input | - | Pull-up, quadrature Ch A |
+| Encoder B | PB8 | GPIO input | - | Pull-up, quadrature Ch B |
 
 ### Shared
 
@@ -49,8 +49,8 @@
              |                  |          +------------------+   +----------------+
      PB7 o---| TIM4_CH2 PWM    |---> PWM >| PWM         OUTA|-->| Motor +        |
      PD4 o---| GPIO OUT        |---> IN1 >| IN1         OUTB|-->| Motor -        |
-     PD5 o---| GPIO OUT        |---> IN2 >| IN2              |   | Encoder A o--->| PD7
-             |                  |          | VIN  <--- 12V    |   | Encoder B o--->| PD11
+     PD5 o---| GPIO OUT        |---> IN2 >| IN2              |   | Encoder A o--->| PB9
+             |                  |          | VIN  <--- 12V    |   | Encoder B o--->| PB8
              |                  |          | GND  <--- GND    |   | VCC (5V)      |
              |                  |          +------------------+   | GND           |
              |                  |                                  +----------------+

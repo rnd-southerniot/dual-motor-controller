@@ -46,7 +46,7 @@ The robot must stand upright on two wheels without falling over — everything e
 ## Context
 
 - **Existing codebase**: Fully functional dual-motor controller with speed, position, and sync control. Copied and extended from a single-motor speed-position-controller project.
-- **Motor 2 pin conflict**: Original Motor 2 pins conflicted with on-board SDRAM/LCD peripherals. Remapped to PB7/PD4/PD5/PD7/PD11. Firmware updated, awaiting physical rewire and retest.
+- **Motor 2 pin conflict**: Original Motor 2 pins conflicted with on-board SDRAM/LCD peripherals. Remapped to PB7/PD4/PD5/PB9/PB8. Firmware updated, awaiting physical rewire and retest.
 - **IMU availability**: STM32F429I-DISC1 has on-board L3GD20 (gyro) and LSM303DLHC (accel+mag) on I2C3/SPI5. External MPU6050 also available as alternative.
 - **Control rates**: Encoder poll 500Hz, control loop 250Hz, telemetry 50Hz. Balance loop will need to run at control loop rate or faster.
 - **Gate test status**: Gates 0-2 PASS, Gate 3 FAIL (Motor 2 encoder — pin conflict now fixed, awaiting retest).

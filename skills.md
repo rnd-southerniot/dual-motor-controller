@@ -33,8 +33,8 @@
 | PWM | PB4 (TIM3_CH1) | PB7 (TIM4_CH2) |
 | DIR A | PA5 | PD4 |
 | DIR B | PA7 | PD5 |
-| Enc A | PC4 | PD7 |
-| Enc B | PC5 | PD11 |
+| Enc A | PC4 | PB9 |
+| Enc B | PC5 | PB8 |
 
 ## Control Gain Baselines
 
@@ -73,7 +73,7 @@
 ### Encoder reads zero
 - Verify 5V supply to encoder
 - M1: check pull-up resistors on PC4/PC5 (internal pull-ups enabled)
-- M2: check pull-up resistors on PD7/PD11 (internal pull-ups enabled)
+- M2: check pull-up resistors on PB9/PB8 (internal pull-ups enabled)
 - Hand-rotate motor shaft and check `ENCODER 1 READ` / `ENCODER 2 READ`
 
 ### Speed control oscillates

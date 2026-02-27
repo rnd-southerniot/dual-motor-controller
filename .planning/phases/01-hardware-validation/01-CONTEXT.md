@@ -50,7 +50,7 @@ Verify Motor 2 functions correctly after pin remap, confirm I2C3 pins are confli
 <specifics>
 ## Specific Ideas
 
-- Motor 2 new pins are PB7 (PWM/TIM4_CH2), PD4/PD5 (DIR), PD7/PD11 (encoder) — confirmed conflict-free in firmware
+- Motor 2 new pins are PB7 (PWM/TIM4_CH2), PD4/PD5 (DIR), PB9/PB8 (encoder) — confirmed conflict-free in firmware
 - I2C3 uses PA8 (SCL) and PC9 (SDA) — need to verify these don't conflict with any existing pin assignments
 - GPIOF and SPI5 clocks are not enabled yet — this is a Phase 2 concern but the pin audit in Phase 1 should note it
 - The balance point cannot be 0° — it depends on where the center of mass falls relative to the wheel axle, which is only knowable after chassis assembly

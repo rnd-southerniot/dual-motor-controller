@@ -38,8 +38,8 @@
    - PD4 → IN1
    - PD5 → IN2
 8. Wire encoder 2 to STM32:
-   - Encoder A → PD7
-   - Encoder B → PD11
+   - Encoder A → PB9
+   - Encoder B → PB8
    - Encoder VCC → 5V, GND → GND
 
 ### Common

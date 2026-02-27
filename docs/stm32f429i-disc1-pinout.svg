@@ -644,12 +644,12 @@
 
     <!-- M2 Encoder A -->
     <circle cx="15" cy="240" r="5" fill="#3b82f6"/>
-    <text x="28" y="244" class="pin-label" fill="#60a5fa" font-size="10">PD7</text>
+    <text x="28" y="244" class="pin-label" fill="#60a5fa" font-size="10">PB9</text>
     <text x="100" y="244" class="pin-label" fill="#9ca3af" font-size="9">M2 ENC A</text>
 
     <!-- M2 Encoder B -->
     <circle cx="15" cy="260" r="5" fill="#3b82f6"/>
-    <text x="28" y="264" class="pin-label" fill="#60a5fa" font-size="10">PD11</text>
+    <text x="28" y="264" class="pin-label" fill="#60a5fa" font-size="10">PB8</text>
     <text x="100" y="264" class="pin-label" fill="#9ca3af" font-size="9">M2 ENC B</text>
 
     <!-- UART TX -->
@@ -809,7 +809,7 @@
     <!-- Motor 2 -->
     <rect x="330" y="52" width="20" height="20" rx="4" fill="#f97316"/>
     <text x="358" y="67" class="legend-label" fill="#fb923c" font-size="12" font-weight="700">Motor 2</text>
-    <text x="358" y="82" class="legend-label" fill="#9ca3af" font-size="10">PB7 PWM, PD4/PD5 DIR, PD7/PD11 ENC</text>
+    <text x="358" y="82" class="legend-label" fill="#9ca3af" font-size="10">PB7 PWM, PD4/PD5 DIR, PB9/PB8 ENC</text>
 
     <!-- UART -->
     <rect x="720" y="52" width="20" height="20" rx="4" fill="#22c55e"/>
