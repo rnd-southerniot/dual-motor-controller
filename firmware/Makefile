@@ -6,7 +6,7 @@ OBJCOPY := arm-none-eabi-objcopy
 SIZE    := arm-none-eabi-size
 
 # Compiler defines
-C_DEFS := -DUSE_HAL_DRIVER -DSTM32F429xx -DUSE_STM32F429I_DISCO
+C_DEFS := -DUSE_HAL_DRIVER -DSTM32F429xx -DUSE_STM32F429I_DISCO -DBSP_I2C_SPEED=400000
 
 # Include paths
 C_INCLUDES := \
@@ -49,7 +49,10 @@ APP_SRCS := \
   Core/Src/motor_config.c \
   Core/Src/sync_controller.c \
   Core/Src/startup.c \
-  Core/Src/system_stm32f4xx.c
+  Core/Src/system_stm32f4xx.c \
+  Core/Src/imu_l3gd20.c \
+  Core/Src/imu_lsm303.c \
+  Core/Src/imu_filter.c
 
 # HAL driver sources (only what we need)
 HAL_SRCS := \
@@ -66,7 +69,9 @@ HAL_SRCS := \
   Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_rcc_ex.c \
   Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_tim.c \
   Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_tim_ex.c \
-  Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_uart.c
+  Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_uart.c \
+  Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_spi.c \
+  Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_i2c.c
 
 # BSP sources
 BSP_SRCS := \
