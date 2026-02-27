@@ -1,5 +1,7 @@
 # Autotune Algorithms
 
+All autotune methods are per-motor. Specify motor ID: `AUTOTUNE <id> SPEED [method] [pwm] [ms]`
+
 ## Method 1: Multi-Point Step Response (Default)
 
 1. Test at 3 PWM points: nominal, nominal-120, nominal+120
@@ -53,3 +55,9 @@ Position outer loop gains are derived from the inner speed loop:
 - pos_Kd = speed_Ki * 0.07 (clamped [0.02, 0.50])
 
 This ensures the outer loop is 3-5x slower than the inner loop.
+
+## Per-Motor Tuning
+
+Each motor can be tuned independently since they have separate PID instances.
+Gains may differ between motors due to mechanical variations (friction, load, encoder alignment).
+Use `--motor 1`, `--motor 2`, or `--motor all` with the auto-tune pipeline.
