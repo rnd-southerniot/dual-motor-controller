@@ -86,5 +86,5 @@ Safety bounds — Speed: kp=[0.05,2.0], ki=[0.10,8.0], kd=[0.00,0.50]. Position:
 |---|---------|---------|
 | PWM | PB4 (TIM3_CH1) | PB7 (TIM4_CH2) |
 | DIR | PA5/PA7 | PD4/PD5 |
-| Encoder | PC4/PC5 | PD7/PD11 |
+| Encoder | PC4/PC5 | PB9/PB8 |
 | UART | PA9 TX, PA10 RX (shared USART1) | |
