@@ -10,11 +10,11 @@ See: .planning/PROJECT.md (updated 2026-03-01)
 ## Current Position
 
 Phase: 1 of 5 (Hardware Validation)
-Plan: 2 of 4 in current phase complete (01-01, 01-03)
+Plan: 3 of 4 in current phase complete (01-01, 01-02, 01-03)
 Status: Executing
-Last activity: 2026-03-01 — Plan 01-01 complete: Motor 2 encoder verified on PB9/PB8
+Last activity: 2026-03-01 — Plan 01-02 complete: both motors confirmed vehicle-forward
 
-Progress: [██░░░░░░░░] ~10% (2/4 Phase 1 plans done)
+Progress: [███████░░░] ~15% (3/4 Phase 1 plans done)
 
 ## Performance Metrics
 
@@ -30,7 +30,7 @@ Progress: [██░░░░░░░░] ~10% (2/4 Phase 1 plans done)
 | 01-hardware-validation | 2 done / 4 total | ~46 min | ~23 min |
 
 **Recent Trend:**
-- Last 5 plans: 01-03 (1 min), 01-01 (45 min)
+- Last 5 plans: 01-03 (1 min), 01-01 (45 min), 01-02 (5 min)
 - Trend: —
 
 *Updated after each plan completion*
@@ -47,6 +47,7 @@ Progress: [██░░░░░░░░] ~10% (2/4 Phase 1 plans done)
 - [01-03]: GPIOF and SPI5 clocks intentionally absent from board_config.c; BSP SPIx_MspInit() handles them on demand
 - [01-01]: Motor 2 encoder remapped PD7/PD11 → PB9/PB8. PD7 (FMC_NE1) and PD11 (FMC_A16) connected to on-board LCD, unusable as GPIO inputs
 - [01-01]: Encoder ChA/ChB swapped in firmware (PB9=ChA, PB8=ChB) to correct direction polarity
+- [01-02]: Motor direction convention: positive PWM → Motor 1 CW, Motor 2 CCW (same-side view) = vehicle forward. No corrections needed.
 
 ### Pending Todos
 
@@ -63,5 +64,5 @@ None.
 ## Session Continuity
 
 Last session: 2026-03-01
-Stopped at: Wave 1 complete (01-01 + 01-03). Proceeding to Wave 2 (01-02).
+Stopped at: Wave 2 complete (01-02). Proceeding to Wave 3 (01-04).
 Resume file: None
