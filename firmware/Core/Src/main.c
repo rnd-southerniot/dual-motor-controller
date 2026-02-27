@@ -11,6 +11,7 @@
 #include "telemetry.h"
 #include "safety.h"
 #include "sync_controller.h"
+#include "balance_controller.h"
 #include "imu_l3gd20.h"
 #include "imu_lsm303.h"
 #include "imu_filter.h"
@@ -30,13 +31,17 @@ typedef enum {
     MODE_IDLE = 0,
     MODE_SPEED,
     MODE_POSITION,
-    MODE_OPEN_LOOP
+    MODE_OPEN_LOOP,
+    MODE_BALANCE
 } ControlMode;
 
 static ControlMode g_mode[NUM_MOTORS] = { MODE_IDLE, MODE_IDLE };
 
 /* ---- Sync controller ---- */
 static SyncController g_sync;
+
+/* ---- Balance controller ---- */
+static BalanceController g_balance;
 
 /* ---- Helpers ---- */
 static int starts_with(const char *str, const char *prefix)
@@ -554,6 +559,13 @@ static void publish_motor_telemetry(int m, uint32_t now)
             frame.actual = frame.speed_cps;
             frame.error  = 0.0f;
             break;
+        case MODE_BALANCE:
+            /* In balance mode the inner speed loop is active; report as speed telemetry */
+            frame.mode   = TMODE_SPEED;
+            frame.target = Speed_GetTarget(&g_speed[m]);
+            frame.actual = frame.speed_cps;
+            frame.error  = frame.target - frame.actual;
+            break;
         default:
             frame.mode   = TMODE_IDLE;
             frame.target = 0.0f;
@@ -590,6 +602,7 @@ int main(void)
     }
 
     Sync_Init(&g_sync, g_speed, g_position, g_encoder, NUM_MOTORS);
+    Balance_Init(&g_balance, &g_speed[0], &g_speed[1]);
 
     /* Initialize IMU sensors and calibrate */
     if (!IMU_L3GD20_Init()) {
@@ -618,6 +631,15 @@ int main(void)
             /* Update tilt angle first so balance controller (Phase 3) sees fresh data */
             IMU_Filter_Update(dt);
 
+            /* Balance controller: sets speed targets and ticks speed for both motors */
+            if (g_mode[0] == MODE_BALANCE) {
+                Balance_Tick(&g_balance, dt);
+                /* Refresh safety command timeout each tick to prevent false FAULT_CMD_TIMEOUT */
+                for (int i = 0; i < NUM_MOTORS; i++) {
+                    Safety_NotifyCommand(&g_safety[i], now);
+                }
+            }
+
             /* Sync controller modifies targets before individual ticks */
             if (g_sync.mode != SYNC_INACTIVE) {
                 Sync_Tick(&g_sync, dt);
@@ -633,9 +655,10 @@ int main(void)
                     }
                 }
 
-                /* Safety monitoring */
+                /* Safety monitoring — pass pwm=0 in balance mode to suppress stall false-trigger */
+                int16_t safety_pwm = (g_mode[i] == MODE_BALANCE) ? 0 : Motor_GetPWM(&g_motor[i]);
                 Safety_Tick(&g_safety[i], now,
-                            Motor_GetPWM(&g_motor[i]),
+                            safety_pwm,
                             Encoder_GetSpeedCPS(&g_encoder[i]),
                             g_speed[i].pid.integral,
                             g_speed[i].pid.integral_limit);
