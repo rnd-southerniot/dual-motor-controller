@@ -10,11 +10,11 @@ See: .planning/PROJECT.md (updated 2026-03-01)
 ## Current Position
 
 Phase: 2 of 5 (IMU and Angle Estimation)
-Plan: 2 of 3 in current phase complete (02-02)
-Status: Executing
-Last activity: 2026-03-01 — Plan 02-02 complete: Complementary filter + IMU integration into main.c
+Plan: 3 of 3 in current phase complete (02-03)
+Status: Phase complete — ready for Phase 3 (Balance Controller)
+Last activity: 2026-03-01 — Plan 02-03 complete: Gate 11 IMU validation, tilt direction confirmed on hardware
 
-Progress: [█████████░] ~25% (5/6 Phase 1+2 plans done; Phase 1 plan 01-04 deferred)
+Progress: [██████████░░░░░░░░░░] ~30% (6/6 Phase 1+2 plans done; Phase 1 plan 01-04 deferred)
 
 ## Performance Metrics
 
@@ -28,11 +28,11 @@ Progress: [█████████░] ~25% (5/6 Phase 1+2 plans done; Phase
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 01-hardware-validation | 3 done / 4 total (01-04 deferred) | ~50 min | ~17 min |
-| 02-imu-and-angle-estimation | 2 done / 3 total | ~5 min | ~2.5 min |
+| 02-imu-and-angle-estimation | 3 done / 3 total (COMPLETE) | ~25 min | ~8 min |
 
 **Recent Trend:**
-- Last 5 plans: 02-02 (2 min), 01-03 (1 min), 01-01 (45 min), 01-02 (5 min), 02-01 (3 min)
-- Trend: Fast execution on well-scoped plans
+- Last 5 plans: 02-03 (~20 min), 02-02 (2 min), 01-03 (1 min), 01-01 (45 min), 01-02 (5 min)
+- Trend: Fast execution on well-scoped plans; hardware validation gates add real-world time
 
 *Updated after each plan completion*
 
@@ -57,6 +57,8 @@ Progress: [█████████░] ~25% (5/6 Phase 1+2 plans done; Phase
 - [02-02]: atan2f(ay, az) for accelerometer tilt angle — Y-forward, Z-up convention; only these args need changing if wrong
 - [02-02]: IMU_Filter_Update placed BEFORE sync/speed/position ticks in 250Hz block for freshness
 - [02-02]: Boot sequence: sensors init + calibration runs BEFORE BOOT message so host knows system is fully ready
+- [02-03]: Tilt direction confirmed correct as-is — atan2f(ay, az) with Y-forward, Z-up convention gives forward=positive; no axis swap needed
+- [02-03]: Gate 11 stability threshold set at std_dev <= 0.5 deg over 10 seconds at ~2Hz (20 samples)
 
 ### Pending Todos
 
@@ -70,9 +72,10 @@ None.
 - [Phase 2 RESOLVED]: HAL_Delay(300) in cmd_motor() removed in 02-02 — was freezing control loop 300ms on MOTORCHECK
 - [Phase 3 prerequisite]: Balance setpoint is physical trim angle (not 0.0°) — cannot be determined until chassis is assembled (Phase 1 HW-04)
 - [Phase 3 note]: Balance PID gain ranges are MEDIUM confidence — expect 2-4 empirical tuning sessions; start Kp=5-20, Kd=0.5-5, Ki last
+- [Phase 2 RESOLVED]: Tilt direction validated on hardware (02-03) — forward=positive, backward=negative confirmed; IMU_GetTiltDeg() ready for Phase 3
 
 ## Session Continuity
 
-Last session: 2026-03-01T14:02:56Z
-Stopped at: Plan 02-02 complete. Complementary filter implemented, wired into boot/250Hz/UART. Ready for 02-03 (physical validation).
+Last session: 2026-03-01
+Stopped at: Plan 02-03 complete. Gate 11 IMU validation passed on hardware. Phase 2 fully complete. Ready for Phase 3 (Balance Controller).
 Resume file: None
