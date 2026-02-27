@@ -63,16 +63,13 @@ Plans:
   3. Fall detection triggers when tilt exceeds ±35° — motors cut immediately and state transitions to FALLEN
   4. `BAL TRIM <deg_x100>` command adjusts the balance setpoint and takes effect without restart
   5. Robot stands upright for 30 or more consecutive seconds in a single run
-**Plans**: TBD
+**Plans:** 4 plans
 
 Plans:
-- [ ] 03-01: Add MODE_BALANCE to ControlMode enum; implement balance_controller.c skeleton with state machine (IDLE/ARMING/ACTIVE/FALLEN)
-- [ ] 03-02: Integrate balance PID — Balance_Tick() calls Speed_SetTarget() with correct motor sign convention; gate position controller exclusion
-- [ ] 03-03: Implement fall detection (±35° threshold), motor kill on fall, Speed_Stop() flush on mode transitions, deadband reduction in balance mode
-- [ ] 03-04: Add BAL UART commands — START, STOP, TRIM, GAINS, STATUS — following existing uart_protocol.c patterns
-- [ ] 03-05: Add BAL telemetry frame (tilt angle, setpoint, PID output, motor speeds, state) at 50 Hz
-- [ ] 03-06: Hardware tuning sessions — Kp first (5-20 range), then Kd (0.5-5), then small Ki last; tune trim angle to chassis center of mass
-- [ ] 03-07: Validate 30-second stand — 3 consecutive successful runs without fall
+- [ ] 03-01-PLAN.md — Balance controller module (balance_controller.h/.c) with state machine and PID outer loop
+- [ ] 03-02-PLAN.md — main.c integration (MODE_BALANCE, Balance_Tick, safety bypass, BAL commands, BAL telemetry)
+- [ ] 03-03-PLAN.md — Flash to hardware, verify BAL commands, physical PID gain tuning session
+- [ ] 03-04-PLAN.md — Validate 30-second upright stand (3 consecutive runs, nudge recovery, fall detection)
 
 ### Phase 4: Drive and Steer
 **Goal**: A balanced robot can be driven forward, backward, and through turns using UART commands
@@ -118,10 +115,10 @@ Phases execute strictly in order: 1 → 2 → 3 → 4 → 5. No phase can begin 
 |-------|----------------|--------|-----------|
 | 1. Hardware Validation | 3/4 | In progress (01-04 deferred) | - |
 | 2. IMU and Angle Estimation | 3/3 | Complete | 2026-03-01 |
-| 3. Balance Control Core | 0/7 | Not started | - |
+| 3. Balance Control Core | 0/4 | Not started | - |
 | 4. Drive and Steer | 0/5 | Not started | - |
 | 5. Tooling and Polish | 0/4 | Not started | - |
 
 ---
 *Roadmap created: 2026-03-01*
-*Last updated: 2026-03-01 after Phase 2 execution complete*
+*Last updated: 2026-03-01 after Phase 3 planning complete*
