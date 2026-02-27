@@ -29,13 +29,13 @@ Decimal phases appear between their surrounding integers in numeric order.
   2. Both motors spin in the correct relative directions — Motor 1 forward and Motor 2 forward produce vehicle forward motion
   3. I2C3 pins PA8/PC9 are confirmed conflict-free (no other peripheral claims them in board_config.h)
   4. Chassis is physically assembled with motors, board, and battery mounted, and robot can be held upright by hand
-**Plans**: TBD
+**Plans:** 4 plans
 
 Plans:
-- [ ] 01-01: Re-run Gate 3 (encoder delta test) after physical rewire of Motor 2 to confirm encoder response
-- [ ] 01-02: Run motor direction verification — spin each motor individually and verify direction convention (which CPS sign = vehicle forward)
-- [ ] 01-03: Audit board_config.h for I2C3 pin conflicts (PA8/PC9) and confirm SPI5 GPIOF clock gap in board_config.c
-- [ ] 01-04: Chassis assembly — mount motors, board, battery; measure and record rough balance point by hand
+- [ ] 01-01-PLAN.md — Motor 2 physical rewire and Gate 3 encoder verification
+- [ ] 01-02-PLAN.md — Motor direction verification (both motors produce vehicle-forward with positive PWM)
+- [ ] 01-03-PLAN.md — I2C3 pin conflict audit, SPI5 clock gap documentation, stale comment fix
+- [ ] 01-04-PLAN.md — Chassis assembly with balance point observation
 
 ### Phase 2: IMU and Angle Estimation
 **Goal**: The firmware produces a stable, accurate tilt angle estimate that the balance controller can rely on
@@ -118,7 +118,7 @@ Phases execute strictly in order: 1 → 2 → 3 → 4 → 5. No phase can begin 
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Hardware Validation | 0/4 | Not started | - |
+| 1. Hardware Validation | 0/4 | Planned | - |
 | 2. IMU and Angle Estimation | 0/5 | Not started | - |
 | 3. Balance Control Core | 0/7 | Not started | - |
 | 4. Drive and Steer | 0/5 | Not started | - |
@@ -126,4 +126,4 @@ Phases execute strictly in order: 1 → 2 → 3 → 4 → 5. No phase can begin 
 
 ---
 *Roadmap created: 2026-03-01*
-*Last updated: 2026-03-01 after initial creation*
+*Last updated: 2026-03-01 after Phase 1 planning*
