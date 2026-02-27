@@ -5,23 +5,23 @@
 See: .planning/PROJECT.md (updated 2026-03-01)
 
 **Core value:** The robot must stand upright on two wheels without falling over
-**Current focus:** Phase 2 — IMU and Angle Estimation
+**Current focus:** Phase 3 — Balance Control Core
 
 ## Current Position
 
-Phase: 2 of 5 (IMU and Angle Estimation)
-Plan: 3 of 3 in current phase complete (02-03)
-Status: Phase complete — ready for Phase 3 (Balance Controller)
-Last activity: 2026-03-01 — Plan 02-03 complete: Gate 11 IMU validation, tilt direction confirmed on hardware
+Phase: 3 of 5 (Balance Control Core)
+Plan: 1 of 4 in current phase complete (03-01)
+Status: In progress
+Last activity: 2026-03-01 — Plan 03-01 complete: balance_controller module (header, source, Makefile), firmware builds clean
 
-Progress: [██████████░░░░░░░░░░] ~30% (6/6 Phase 1+2 plans done; Phase 1 plan 01-04 deferred)
+Progress: [████████████░░░░░░░░] ~35% (7/6+4 plans; Phase 1 plan 01-04 deferred; Phase 2 complete; Phase 3 plan 03-01 done)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 4 (01-01, 01-02, 01-03, 02-01)
-- Average duration: ~19 min
-- Total execution time: ~1.1 hours
+- Total plans completed: 5 (01-01, 01-02, 01-03, 02-01..02-03, 03-01) + 02-02 02-03
+- Average duration: ~14 min
+- Total execution time: ~1.2 hours
 
 **By Phase:**
 
@@ -29,9 +29,10 @@ Progress: [██████████░░░░░░░░░░] ~30% (6
 |-------|-------|-------|----------|
 | 01-hardware-validation | 3 done / 4 total (01-04 deferred) | ~50 min | ~17 min |
 | 02-imu-and-angle-estimation | 3 done / 3 total (COMPLETE) | ~25 min | ~8 min |
+| 03-balance-control-core | 1 done / 4 total | ~2 min | ~2 min |
 
 **Recent Trend:**
-- Last 5 plans: 02-03 (~20 min), 02-02 (2 min), 01-03 (1 min), 01-01 (45 min), 01-02 (5 min)
+- Last 5 plans: 03-01 (~2 min), 02-03 (~20 min), 02-02 (2 min), 01-03 (1 min), 01-01 (45 min)
 - Trend: Fast execution on well-scoped plans; hardware validation gates add real-world time
 
 *Updated after each plan completion*
@@ -59,6 +60,10 @@ Progress: [██████████░░░░░░░░░░] ~30% (6
 - [02-02]: Boot sequence: sensors init + calibration runs BEFORE BOOT message so host knows system is fully ready
 - [02-03]: Tilt direction confirmed correct as-is — atan2f(ay, az) with Y-forward, Z-up convention gives forward=positive; no axis swap needed
 - [02-03]: Gate 11 stability threshold set at std_dev <= 0.5 deg over 10 seconds at ~2Hz (20 samples)
+- [03-01]: Speed_Tick() called inside Balance_Tick() in BALANCING state — main.c Plan 02 must skip per-motor Speed_Tick when MODE_BALANCE active to avoid double-tick
+- [03-01]: Both motors receive identical speed_cmd sign in BALANCING — positive CPS = vehicle forward for both (confirmed Phase 1 convention)
+- [03-01]: FALLEN state is sticky — requires explicit Balance_Start() call to re-arm; no auto-restart after fall
+- [03-01]: Manual abs() pattern (x < 0.0f ? -x : x) used throughout balance module — avoids math.h dependency
 
 ### Pending Todos
 
@@ -77,5 +82,5 @@ None.
 ## Session Continuity
 
 Last session: 2026-03-01
-Stopped at: Plan 02-03 complete. Gate 11 IMU validation passed on hardware. Phase 2 fully complete. Ready for Phase 3 (Balance Controller).
+Stopped at: Plan 03-01 complete. balance_controller module created (header + source + Makefile). Firmware builds clean (73420 bytes). Ready for Plan 03-02 (main.c integration).
 Resume file: None
