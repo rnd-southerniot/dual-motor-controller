@@ -16,7 +16,7 @@ const MotorConfig g_motor_config[NUM_MOTORS] = {
         .enc_a_pin   = MOTOR1_ENC_A_PIN,
         .enc_b_pin   = MOTOR1_ENC_B_PIN,
     },
-    /* Motor 2: PD12 PWM (TIM4_CH1), PD14/PD15 dir, PE9/PE11 encoder */
+    /* Motor 2: PB7 PWM (TIM4_CH2), PD4/PD5 dir, PD7/PD11 encoder */
     {
         .pwm_port    = MOTOR2_PWM_GPIO_PORT,
         .pwm_pin     = MOTOR2_PWM_PIN,
