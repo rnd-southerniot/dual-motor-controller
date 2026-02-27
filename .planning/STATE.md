@@ -64,5 +64,5 @@ None.
 ## Session Continuity
 
 Last session: 2026-03-01
-Stopped at: Wave 2 complete (01-02). Proceeding to Wave 3 (01-04).
+Stopped at: Plans 01-01, 01-02, 01-03 complete. Plan 01-04 (chassis assembly) deferred — user not ready for physical build yet.
 Resume file: None
