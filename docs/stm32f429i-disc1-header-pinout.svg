@@ -116,20 +116,22 @@
 <text x="243" y="492" class="p" fill="#f87171" font-size="11">VDD</text>
 <text x="318" y="492" class="n" font-size="9">22</text>
 
-<!-- P1 Row 12: PB6 / PB7 -->
+<!-- P1 Row 12: PB6 / PB7* (MOTOR 2 PWM) -->
 <circle cx="165" cy="522" r="7" fill="#2dd4bf" stroke="#0d9488" stroke-width="1"/>
 <text x="148" y="526" text-anchor="end" class="p" fill="#2dd4bf" font-size="11">PB6</text>
 <text x="68" y="526" text-anchor="end" class="n" font-size="9">23</text>
-<circle cx="226" cy="522" r="7" fill="#2dd4bf" stroke="#0d9488" stroke-width="1"/>
-<text x="243" y="526" class="p" fill="#2dd4bf" font-size="11">PB7</text>
+<circle cx="226" cy="522" r="9" fill="#f97316" stroke="#fff" stroke-width="2" filter="url(#glow)"/>
+<text x="243" y="526" class="p" fill="#f97316" font-size="11" font-weight="800">PB7</text>
 <text x="318" y="526" class="n" font-size="9">24</text>
+<rect x="330" y="514" width="64" height="16" rx="4" fill="#f97316" fill-opacity="0.2" stroke="#f97316" stroke-width="1"/>
+<text x="362" y="526" text-anchor="middle" class="badge" fill="#f97316">M2 PWM</text>
 
 <!-- P1 Row 13: PB4* (MOTOR PWM) / PB5 -->
 <circle cx="165" cy="556" r="9" fill="#f97316" stroke="#fff" stroke-width="2" filter="url(#glow)"/>
 <text x="148" y="560" text-anchor="end" class="p" fill="#f97316" font-size="11" font-weight="800">PB4</text>
 <text x="68" y="560" text-anchor="end" class="n" font-size="9">25</text>
 <rect x="3" y="548" width="60" height="16" rx="4" fill="#f97316" fill-opacity="0.2" stroke="#f97316" stroke-width="1"/>
-<text x="33" y="560" text-anchor="middle" class="badge" fill="#f97316">MOT PWM</text>
+<text x="33" y="560" text-anchor="middle" class="badge" fill="#f97316">M1 PWM</text>
 <circle cx="226" cy="556" r="7" fill="#2dd4bf" stroke="#0d9488" stroke-width="1"/>
 <text x="243" y="560" class="p" fill="#2dd4bf" font-size="11">PB5</text>
 <text x="318" y="560" class="n" font-size="9">26</text>
@@ -170,21 +172,27 @@
 <text x="243" y="696" class="p" fill="#f9a8d4" font-size="11" opacity="0.5">PG10</text>
 <text x="318" y="696" class="n" font-size="9">34</text>
 
-<!-- P1 Row 18: PD7 / PD6 (board:LCD) -->
-<circle cx="165" cy="726" r="7" fill="#fb923c" stroke="#c2410c" stroke-width="1"/>
-<text x="148" y="730" text-anchor="end" class="p" fill="#fb923c" font-size="11">PD7</text>
+<!-- P1 Row 18: PD7* (MOTOR 2 ENC A) / PD6 (board:LCD) -->
+<circle cx="165" cy="726" r="9" fill="#3b82f6" stroke="#fff" stroke-width="2" filter="url(#glow)"/>
+<text x="148" y="730" text-anchor="end" class="p" fill="#3b82f6" font-size="11" font-weight="800">PD7</text>
 <text x="68" y="730" text-anchor="end" class="n" font-size="9">35</text>
+<rect x="3" y="718" width="60" height="16" rx="4" fill="#3b82f6" fill-opacity="0.2" stroke="#3b82f6" stroke-width="1"/>
+<text x="33" y="730" text-anchor="middle" class="badge" fill="#3b82f6">M2 ENC A</text>
 <circle cx="226" cy="726" r="7" fill="#fb923c" stroke="#c2410c" stroke-width="1" opacity="0.45"/>
 <text x="243" y="730" class="p" fill="#fb923c" font-size="11" opacity="0.5">PD6</text>
 <text x="318" y="730" class="n" font-size="9">36</text>
 
-<!-- P1 Row 19: PD5 / PD4 -->
-<circle cx="165" cy="760" r="7" fill="#fb923c" stroke="#c2410c" stroke-width="1"/>
-<text x="148" y="764" text-anchor="end" class="p" fill="#fb923c" font-size="11">PD5</text>
+<!-- P1 Row 19: PD5* (MOTOR 2 DIR B) / PD4* (MOTOR 2 DIR A) -->
+<circle cx="165" cy="760" r="9" fill="#ef4444" stroke="#fff" stroke-width="2" filter="url(#glow)"/>
+<text x="148" y="764" text-anchor="end" class="p" fill="#ef4444" font-size="11" font-weight="800">PD5</text>
 <text x="68" y="764" text-anchor="end" class="n" font-size="9">37</text>
-<circle cx="226" cy="760" r="7" fill="#fb923c" stroke="#c2410c" stroke-width="1"/>
-<text x="243" y="764" class="p" fill="#fb923c" font-size="11">PD4</text>
+<rect x="3" y="752" width="64" height="16" rx="4" fill="#ef4444" fill-opacity="0.2" stroke="#ef4444" stroke-width="1"/>
+<text x="35" y="764" text-anchor="middle" class="badge" fill="#ef4444">M2 DIR B</text>
+<circle cx="226" cy="760" r="9" fill="#ef4444" stroke="#fff" stroke-width="2" filter="url(#glow)"/>
+<text x="243" y="764" class="p" fill="#ef4444" font-size="11" font-weight="800">PD4</text>
 <text x="318" y="764" class="n" font-size="9">38</text>
+<rect x="330" y="752" width="64" height="16" rx="4" fill="#ef4444" fill-opacity="0.2" stroke="#ef4444" stroke-width="1"/>
+<text x="362" y="764" text-anchor="middle" class="badge" fill="#ef4444">M2 DIR A</text>
 
 <!-- P1 Row 20: PD3 (board:LCD) / PD2 -->
 <circle cx="165" cy="794" r="7" fill="#fb923c" stroke="#c2410c" stroke-width="1" opacity="0.45"/>
@@ -387,7 +395,7 @@
 <text x="1460" y="492" text-anchor="end" class="p" fill="#ef4444" font-size="11" font-weight="800">PA5</text>
 <text x="1395" y="492" text-anchor="end" class="n" font-size="9">21</text>
 <rect x="1320" y="480" width="65" height="16" rx="4" fill="#ef4444" fill-opacity="0.2" stroke="#ef4444" stroke-width="1"/>
-<text x="1352" y="492" text-anchor="middle" class="badge" fill="#ef4444">DIR A IN1</text>
+<text x="1352" y="492" text-anchor="middle" class="badge" fill="#ef4444">M1 DIR A</text>
 <circle cx="1538" cy="488" r="7" fill="#c084fc" stroke="#9333ea" stroke-width="1" opacity="0.45"/>
 <text x="1555" y="492" class="p" fill="#c084fc" font-size="11" opacity="0.5">PA4</text>
 <text x="1632" y="492" class="n" font-size="9">22</text>
@@ -397,7 +405,7 @@
 <text x="1460" y="526" text-anchor="end" class="p" fill="#ef4444" font-size="11" font-weight="800">PA7</text>
 <text x="1395" y="526" text-anchor="end" class="n" font-size="9">23</text>
 <rect x="1320" y="514" width="65" height="16" rx="4" fill="#ef4444" fill-opacity="0.2" stroke="#ef4444" stroke-width="1"/>
-<text x="1352" y="526" text-anchor="middle" class="badge" fill="#ef4444">DIR B IN2</text>
+<text x="1352" y="526" text-anchor="middle" class="badge" fill="#ef4444">M1 DIR B</text>
 <circle cx="1538" cy="522" r="7" fill="#c084fc" stroke="#9333ea" stroke-width="1" opacity="0.45"/>
 <text x="1555" y="526" class="p" fill="#c084fc" font-size="11" opacity="0.5">PA6</text>
 <text x="1632" y="526" class="n" font-size="9">24</text>
@@ -407,12 +415,12 @@
 <text x="1460" y="560" text-anchor="end" class="p" fill="#3b82f6" font-size="11" font-weight="800">PC5</text>
 <text x="1395" y="560" text-anchor="end" class="n" font-size="9">25</text>
 <rect x="1320" y="548" width="65" height="16" rx="4" fill="#3b82f6" fill-opacity="0.2" stroke="#3b82f6" stroke-width="1"/>
-<text x="1352" y="560" text-anchor="middle" class="badge" fill="#3b82f6">ENC Ch B</text>
+<text x="1352" y="560" text-anchor="middle" class="badge" fill="#3b82f6">M1 ENC B</text>
 <circle cx="1538" cy="556" r="9" fill="#3b82f6" stroke="#fff" stroke-width="2" filter="url(#glow)"/>
 <text x="1555" y="560" class="p" fill="#3b82f6" font-size="11" font-weight="800">PC4</text>
 <text x="1632" y="560" class="n" font-size="9">26</text>
 <rect x="1641" y="548" width="55" height="16" rx="4" fill="#3b82f6" fill-opacity="0.2" stroke="#3b82f6" stroke-width="1"/>
-<text x="1668" y="560" text-anchor="middle" class="badge" fill="#3b82f6">ENC Ch A</text>
+<text x="1668" y="560" text-anchor="middle" class="badge" fill="#3b82f6">M1 ENC A</text>
 
 <!-- P2 Row 14: PB1 (board:LCD) / PB0 (board:LCD) -->
 <circle cx="1477" cy="590" r="7" fill="#2dd4bf" stroke="#0d9488" stroke-width="1" opacity="0.45"/>
@@ -526,10 +534,12 @@
 <text x="1555" y="1036" class="p" fill="#fb923c" font-size="11">PD8</text>
 <text x="1632" y="1036" class="n" font-size="9">54</text>
 
-<!-- P2 Row 28: PD11 / PD10 -->
-<circle cx="1477" cy="1066" r="7" fill="#fb923c" stroke="#c2410c" stroke-width="1"/>
-<text x="1460" y="1070" text-anchor="end" class="p" fill="#fb923c" font-size="11">PD11</text>
+<!-- P2 Row 28: PD11* (MOTOR 2 ENC B) / PD10 -->
+<circle cx="1477" cy="1066" r="9" fill="#3b82f6" stroke="#fff" stroke-width="2" filter="url(#glow)"/>
+<text x="1460" y="1070" text-anchor="end" class="p" fill="#3b82f6" font-size="11" font-weight="800">PD11</text>
 <text x="1395" y="1070" text-anchor="end" class="n" font-size="9">55</text>
+<rect x="1310" y="1058" width="64" height="16" rx="4" fill="#3b82f6" fill-opacity="0.2" stroke="#3b82f6" stroke-width="1"/>
+<text x="1342" y="1070" text-anchor="middle" class="badge" fill="#3b82f6">M2 ENC B</text>
 <circle cx="1538" cy="1066" r="7" fill="#fb923c" stroke="#c2410c" stroke-width="1"/>
 <text x="1555" y="1070" class="p" fill="#fb923c" font-size="11">PD10</text>
 <text x="1632" y="1070" class="n" font-size="9">56</text>
@@ -675,28 +685,46 @@
   <circle cx="1430" cy="90" r="7" fill="#9ca3af" stroke="#6b7280" stroke-width="1"/>
   <text x="1445" y="94" class="p" fill="#9ca3af" font-size="11">BOOT0/NRST</text>
 
-  <!-- Row 3: Project pins -->
-  <text x="30" y="130" class="t" fill="#8b949e" font-size="12" font-weight="600">PROJECT PINS (Speed-Position Controller)</text>
+  <!-- Row 3: Motor 1 project pins -->
+  <text x="30" y="130" class="t" fill="#8b949e" font-size="12" font-weight="600">MOTOR 1 PINS</text>
   <text x="420" y="130" class="t" fill="#4b5563" font-size="10">White ring + glow = active project pin</text>
 
   <circle cx="40" cy="155" r="9" fill="#f97316" stroke="#fff" stroke-width="2"/>
-  <text x="58" y="159" class="p" fill="#f97316" font-size="11">PB4 Motor PWM</text>
+  <text x="58" y="159" class="p" fill="#f97316" font-size="11">PB4 M1 PWM</text>
   <text x="58" y="172" class="n" font-size="9">TIM3_CH1 AF2, 20kHz</text>
 
   <circle cx="260" cy="155" r="9" fill="#ef4444" stroke="#fff" stroke-width="2"/>
-  <text x="278" y="159" class="p" fill="#ef4444" font-size="11">PA5/PA7 Direction</text>
+  <text x="278" y="159" class="p" fill="#ef4444" font-size="11">PA5/PA7 M1 Direction</text>
   <text x="278" y="172" class="n" font-size="9">GPIO OUT to IN1/IN2</text>
 
   <circle cx="510" cy="155" r="9" fill="#3b82f6" stroke="#fff" stroke-width="2"/>
-  <text x="528" y="159" class="p" fill="#3b82f6" font-size="11">PC4/PC5 Encoder</text>
+  <text x="528" y="159" class="p" fill="#3b82f6" font-size="11">PC4/PC5 M1 Encoder</text>
   <text x="528" y="172" class="n" font-size="9">GPIO IN, pull-up, 700 CPR</text>
 
-  <circle cx="760" cy="155" r="9" fill="#22c55e" stroke="#fff" stroke-width="2"/>
-  <text x="778" y="159" class="p" fill="#22c55e" font-size="11">PA9/PA10 UART</text>
-  <text x="778" y="172" class="n" font-size="9">USART1 AF7, 115200 baud</text>
+  <!-- Row 4: Motor 2 project pins -->
+  <text x="30" y="195" class="t" fill="#8b949e" font-size="12" font-weight="600">MOTOR 2 PINS</text>
 
-  <circle cx="1010" cy="155" r="9" fill="#eab308" stroke="#fff" stroke-width="2"/>
-  <text x="1028" y="159" class="p" fill="#eab308" font-size="11">PG13/PG14 LEDs</text>
+  <circle cx="40" cy="220" r="9" fill="#f97316" stroke="#fff" stroke-width="2"/>
+  <text x="58" y="224" class="p" fill="#f97316" font-size="11">PB7 M2 PWM</text>
+  <text x="58" y="237" class="n" font-size="9">TIM4_CH2 AF2, 20kHz</text>
+
+  <circle cx="260" cy="220" r="9" fill="#ef4444" stroke="#fff" stroke-width="2"/>
+  <text x="278" y="224" class="p" fill="#ef4444" font-size="11">PD4/PD5 M2 Direction</text>
+  <text x="278" y="237" class="n" font-size="9">GPIO OUT to IN1/IN2</text>
+
+  <circle cx="510" cy="220" r="9" fill="#3b82f6" stroke="#fff" stroke-width="2"/>
+  <text x="528" y="224" class="p" fill="#3b82f6" font-size="11">PD7/PD11 M2 Encoder</text>
+  <text x="528" y="237" class="n" font-size="9">GPIO IN, pull-up, 700 CPR</text>
+
+  <!-- Row 5: Shared pins -->
+  <text x="760" y="195" class="t" fill="#8b949e" font-size="12" font-weight="600">SHARED</text>
+
+  <circle cx="760" cy="220" r="9" fill="#22c55e" stroke="#fff" stroke-width="2"/>
+  <text x="778" y="224" class="p" fill="#22c55e" font-size="11">PA9/PA10 UART</text>
+  <text x="778" y="237" class="n" font-size="9">USART1 AF7, 115200 baud</text>
+
+  <circle cx="1010" cy="220" r="9" fill="#eab308" stroke="#fff" stroke-width="2"/>
+  <text x="1028" y="224" class="p" fill="#eab308" font-size="11">PG13/PG14 LEDs</text>
   <text x="1028" y="172" class="n" font-size="9">Status (green) / Heartbeat (red)</text>
 
   <circle cx="1290" cy="155" r="9" fill="#06b6d4" stroke="#fff" stroke-width="2"/>

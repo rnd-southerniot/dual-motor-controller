@@ -121,6 +121,7 @@ int16_t Motor_GetPWM(const MotorDriver *drv)
 void Motor_DebugDump(const MotorDriver *drv)
 {
     TIM_TypeDef *tim = drv->htim.Instance;
+    uint32_t ccr = __HAL_TIM_GET_COMPARE(&drv->htim, drv->pwm_channel);
 
     UART_Sendf("MOTOR_DEBUG HAL: pwm_init=%d ch_cfg=%d start=%d\r\n",
                (int)drv->init_rc_pwm, (int)drv->init_rc_ch,
@@ -128,8 +129,8 @@ void Motor_DebugDump(const MotorDriver *drv)
     UART_Sendf("MOTOR_DEBUG TIM: CR1=0x%04lX ARR=%lu PSC=%lu CNT=%lu\r\n",
                (unsigned long)tim->CR1, (unsigned long)tim->ARR,
                (unsigned long)tim->PSC, (unsigned long)tim->CNT);
-    UART_Sendf("MOTOR_DEBUG TIM: CCR1=%lu CCER=0x%04lX\r\n",
-               (unsigned long)tim->CCR1, (unsigned long)tim->CCER);
+    UART_Sendf("MOTOR_DEBUG TIM: CCR=%lu CCER=0x%04lX\r\n",
+               (unsigned long)ccr, (unsigned long)tim->CCER);
     UART_Sendf("MOTOR_DEBUG DIR: IN1=%lu IN2=%lu PWM=%d\r\n",
                (unsigned long)((drv->dir_port->ODR >> __builtin_ctz(drv->dir_a_pin)) & 1),
                (unsigned long)((drv->dir_port->ODR >> __builtin_ctz(drv->dir_b_pin)) & 1),

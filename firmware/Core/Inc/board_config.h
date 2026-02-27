@@ -19,12 +19,12 @@
 #define MOTOR1_PWM_TIMER        TIM3
 #define MOTOR1_PWM_CHANNEL      TIM_CHANNEL_1
 
-/* ---- Motor 2 PWM (TIM4 CH1 on PD12) ---- */
-#define MOTOR2_PWM_GPIO_PORT    GPIOD
-#define MOTOR2_PWM_PIN          GPIO_PIN_12
+/* ---- Motor 2 PWM (TIM4 CH2 on PB7) ---- */
+#define MOTOR2_PWM_GPIO_PORT    GPIOB
+#define MOTOR2_PWM_PIN          GPIO_PIN_7
 #define MOTOR2_PWM_AF           GPIO_AF2_TIM4
 #define MOTOR2_PWM_TIMER        TIM4
-#define MOTOR2_PWM_CHANNEL      TIM_CHANNEL_1
+#define MOTOR2_PWM_CHANNEL      TIM_CHANNEL_2
 
 /* ---- Common PWM parameters ---- */
 #define MOTOR_PWM_PRESCALER     0U
@@ -39,19 +39,19 @@
 #define MOTOR1_DIR_A_PIN        GPIO_PIN_5
 #define MOTOR1_DIR_B_PIN        GPIO_PIN_7
 
-/* ---- Motor 2 direction (PD14=IN1, PD15=IN2) ---- */
+/* ---- Motor 2 direction (PD4=IN1, PD5=IN2) ---- */
 #define MOTOR2_DIR_GPIO_PORT    GPIOD
-#define MOTOR2_DIR_A_PIN        GPIO_PIN_14
-#define MOTOR2_DIR_B_PIN        GPIO_PIN_15
+#define MOTOR2_DIR_A_PIN        GPIO_PIN_4
+#define MOTOR2_DIR_B_PIN        GPIO_PIN_5
 
 /* ---- Motor 1 encoder (PC4=ChA, PC5=ChB) ---- */
 #define MOTOR1_ENC_GPIO_PORT    GPIOC
 #define MOTOR1_ENC_A_PIN        GPIO_PIN_4
 #define MOTOR1_ENC_B_PIN        GPIO_PIN_5
 
-/* ---- Motor 2 encoder (PE9=ChA, PE11=ChB) ---- */
-#define MOTOR2_ENC_GPIO_PORT    GPIOE
-#define MOTOR2_ENC_A_PIN        GPIO_PIN_9
+/* ---- Motor 2 encoder (PD7=ChA, PD11=ChB) ---- */
+#define MOTOR2_ENC_GPIO_PORT    GPIOD
+#define MOTOR2_ENC_A_PIN        GPIO_PIN_7
 #define MOTOR2_ENC_B_PIN        GPIO_PIN_11
 
 /* ---- UART (USART1: PA9=TX, PA10=RX) ---- */

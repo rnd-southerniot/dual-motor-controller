@@ -64,9 +64,9 @@ python agents/run_autotune.py --port /dev/cu.usbmodem1403 --motor all
 - Encoder on PC4/PC5 with pull-ups, GPIO-polled at 500Hz
 
 ### Motor 2
-- PWM on PD12 (TIM4_CH1), ~20 kHz
-- Direction via PD14 (IN1) and PD15 (IN2)
-- Encoder on PE9/PE11 with pull-ups, GPIO-polled at 500Hz
+- PWM on PB7 (TIM4_CH2), ~20 kHz
+- Direction via PD4 (IN1) and PD5 (IN2)
+- Encoder on PD7/PD11 with pull-ups, GPIO-polled at 500Hz
 
 ### Shared
 - Control loop at 250Hz per motor, telemetry at 50Hz per motor

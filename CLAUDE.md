@@ -1,0 +1,90 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Project
+
+Precision dual DC motor speed/position controller with synchronized operation. STM32F429I-DISC1 + 2x DBH-12V drivers + 2x GB37Y3530 motors (700 CPR encoder, 251 RPM).
+
+## Build & Flash
+
+```bash
+cd firmware && make clean && make          # Build (output: build/dual-motor-controller.bin)
+cd firmware && make flash                  # Flash via ST-Link
+cd firmware && make size                   # Check binary size
+```
+
+Toolchain: `arm-none-eabi-gcc`, flash tool: `st-flash`. Target: Cortex-M4 with FPU, 180 MHz.
+
+## Gate Verification
+
+```bash
+python3 -m host.gate_runner --port /dev/cu.usbmodem1103              # All 11 gates
+python3 -m host.gate_runner --port /dev/cu.usbmodem1103 --gate 5     # Single gate
+python3 -m host.gate_runner --port /dev/cu.usbmodem1103 --start 2 --end 6  # Range
+```
+
+Use `python3` (not `python`). Reports saved to `host/reports/`.
+
+Gates 0-1: environment/comms, 2-4: motor/encoder/open-loop, 5-8: speed/position/autotune/dashboard, 9-10: sync/integration.
+
+## Auto-Tune Pipeline
+
+```bash
+python3 agents/run_autotune.py --port /dev/cu.usbmodem1103 --motor 1    # Single motor
+python3 agents/run_autotune.py --port /dev/cu.usbmodem1103 --motor all  # Both + sync
+```
+
+## Web Dashboard
+
+```bash
+python3 -m host.dashboard.server --port /dev/cu.usbmodem1103
+```
+
+## Architecture
+
+Three layers: **firmware/** (STM32 C), **host/** (Python tools), **agents/** (auto-tuning pipeline).
+
+### Firmware
+
+All motor hardware parameterized via `MotorConfig` structs. Per-motor global arrays: `g_motor[2]`, `g_encoder[2]`, `g_speed[2]`, `g_position[2]`, `g_safety[2]`.
+
+Control hierarchy: `main.c` orchestrates → `uart_protocol.c` parses commands → dispatches to `motor_driver`, `speed_controller`, `position_controller`, `sync_controller`, or `autotune`. Position control cascades through speed control (PD generates speed setpoint for inner PI loop).
+
+Key rates: encoder poll 500Hz, control loop 250Hz, telemetry 50Hz.
+
+### Host
+
+- `serial_link.py` — Thread-safe serial with background reader, queue-based polling
+- `protocol.py` — Parses TEL/SYN/MOTORCHECK/PLANT frames into dataclasses
+- `gates/base_gate.py` — Abstract base; gates inherit and implement `run(link, firmware_dir)`
+- `dashboard/server.py` — FastAPI + WebSocket for real-time telemetry visualization
+
+### Agents
+
+`orchestrator.py` runs 7-stage pipeline per motor: system ID → initial gains → speed refinement (max 15 iterations) → speed validation → position tuning → final validation → sync tuning. Convergence: ITAE improvement <2% for 3 consecutive iterations.
+
+## UART Protocol
+
+Text-based, newline-terminated, 115200 8N1. Motor commands include ID: `MOTOR 1 RUN 300`, `CTRL 2 SPEED 500`. Sync commands: `SYNC SPEED 500`, `SYNC POSITION 350`, `SYNC RATIO 0.5 500`. Responses: `OK <echo>` or `ERR <description>`.
+
+Telemetry values scaled x100 (divide by 100 for real value). Modes: IDL, SPD, POS, ATN, OPN.
+
+## Default Gains
+
+| Loop | Kp | Ki | Kd |
+|------|-----|------|------|
+| Speed | 0.50 | 1.75 | 0.00 |
+| Position | 1.45 | 0.00 | 0.12 |
+| Sync | 0.30 | 0.10 | 0.02 |
+
+Safety bounds — Speed: kp=[0.05,2.0], ki=[0.10,8.0], kd=[0.00,0.50]. Position: kp=[0.40,3.0], ki=[0.00,1.0], kd=[0.02,0.50].
+
+## Hardware Pin Map
+
+| | Motor 1 | Motor 2 |
+|---|---------|---------|
+| PWM | PB4 (TIM3_CH1) | PB7 (TIM4_CH2) |
+| DIR | PA5/PA7 | PD4/PD5 |
+| Encoder | PC4/PC5 | PD7/PD11 |
+| UART | PA9 TX, PA10 RX (shared USART1) | |

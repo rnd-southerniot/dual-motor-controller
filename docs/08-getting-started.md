@@ -34,12 +34,12 @@
 5. Connect motor 2 to DBH-12V driver #2 (OUT_A, OUT_B)
 6. Connect 12V supply to DBH-12V #2 VIN
 7. Wire STM32 to DBH-12V #2:
-   - PD12 → PWM/EN
-   - PD14 → IN1
-   - PD15 → IN2
+   - PB7 → PWM/EN
+   - PD4 → IN1
+   - PD5 → IN2
 8. Wire encoder 2 to STM32:
-   - Encoder A → PE9
-   - Encoder B → PE11
+   - Encoder A → PD7
+   - Encoder B → PD11
    - Encoder VCC → 5V, GND → GND
 
 ### Common

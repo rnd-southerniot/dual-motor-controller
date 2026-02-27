@@ -16,7 +16,7 @@
 
 ### PWM Configuration
 - Motor 1: TIM3 CH1 on PB4, AF2
-- Motor 2: TIM4 CH1 on PD12, AF2
+- Motor 2: TIM4 CH2 on PB7, AF2
 - Prescaler=0, Period=4499 → 90MHz / 4500 = 20 kHz
 - Signed permille: -1000 to +1000 maps to full reverse/forward
 - Pulse = abs(permille) * (period+1) / 1000
@@ -30,11 +30,11 @@
 ### Pin Summary
 | | Motor 1 | Motor 2 |
 |-|---------|---------|
-| PWM | PB4 (TIM3_CH1) | PD12 (TIM4_CH1) |
-| DIR A | PA5 | PD14 |
-| DIR B | PA7 | PD15 |
-| Enc A | PC4 | PE9 |
-| Enc B | PC5 | PE11 |
+| PWM | PB4 (TIM3_CH1) | PB7 (TIM4_CH2) |
+| DIR A | PA5 | PD4 |
+| DIR B | PA7 | PD5 |
+| Enc A | PC4 | PD7 |
+| Enc B | PC5 | PD11 |
 
 ## Control Gain Baselines
 
@@ -66,14 +66,14 @@
 
 ### Motor doesn't spin
 - Check 12V supply connected to DBH-12V VIN
-- Verify PWM signal on PB4 (M1) or PD12 (M2) with oscilloscope
-- Check direction pins PA5/PA7 (M1) or PD14/PD15 (M2) toggling
+- Verify PWM signal on PB4 (M1) or PB7 (M2) with oscilloscope
+- Check direction pins PA5/PA7 (M1) or PD4/PD5 (M2) toggling
 - Minimum PWM ~150 permille to overcome friction
 
 ### Encoder reads zero
 - Verify 5V supply to encoder
 - M1: check pull-up resistors on PC4/PC5 (internal pull-ups enabled)
-- M2: check pull-up resistors on PE9/PE11 (internal pull-ups enabled)
+- M2: check pull-up resistors on PD7/PD11 (internal pull-ups enabled)
 - Hand-rotate motor shaft and check `ENCODER 1 READ` / `ENCODER 2 READ`
 
 ### Speed control oscillates

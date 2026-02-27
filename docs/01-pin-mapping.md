@@ -16,11 +16,11 @@
 
 | Function | Pin | Peripheral | AF | Notes |
 |----------|-----|-----------|-----|-------|
-| Motor PWM | PD12 | TIM4_CH1 | AF2 | → DBH-12V #2 PWM/EN |
-| Motor DIR A | PD14 | GPIO output | - | → DBH-12V #2 IN1 |
-| Motor DIR B | PD15 | GPIO output | - | → DBH-12V #2 IN2 |
-| Encoder A | PE9 | GPIO input | - | Pull-up, quadrature Ch A |
-| Encoder B | PE11 | GPIO input | - | Pull-up, quadrature Ch B |
+| Motor PWM | PB7 | TIM4_CH2 | AF2 | → DBH-12V #2 PWM/EN |
+| Motor DIR A | PD4 | GPIO output | - | → DBH-12V #2 IN1 |
+| Motor DIR B | PD5 | GPIO output | - | → DBH-12V #2 IN2 |
+| Encoder A | PD7 | GPIO input | - | Pull-up, quadrature Ch A |
+| Encoder B | PD11 | GPIO input | - | Pull-up, quadrature Ch B |
 
 ### Shared
 
@@ -47,10 +47,10 @@
              |                  |
              |                  |          DBH-12V Driver #2      GB37Y Motor #2
              |                  |          +------------------+   +----------------+
-    PD12 o---| TIM4_CH1 PWM    |---> PWM >| PWM         OUTA|-->| Motor +        |
-    PD14 o---| GPIO OUT        |---> IN1 >| IN1         OUTB|-->| Motor -        |
-    PD15 o---| GPIO OUT        |---> IN2 >| IN2              |   | Encoder A o--->| PE9
-             |                  |          | VIN  <--- 12V    |   | Encoder B o--->| PE11
+     PB7 o---| TIM4_CH2 PWM    |---> PWM >| PWM         OUTA|-->| Motor +        |
+     PD4 o---| GPIO OUT        |---> IN1 >| IN1         OUTB|-->| Motor -        |
+     PD5 o---| GPIO OUT        |---> IN2 >| IN2              |   | Encoder A o--->| PD7
+             |                  |          | VIN  <--- 12V    |   | Encoder B o--->| PD11
              |                  |          | GND  <--- GND    |   | VCC (5V)      |
              |                  |          +------------------+   | GND           |
              |                  |                                  +----------------+
@@ -72,8 +72,8 @@
 | Timer | Channel | Function | Prescaler | Period | Frequency |
 |-------|---------|----------|-----------|--------|-----------|
 | TIM3 | CH1 | Motor 1 PWM | 0 | 4499 | 20 kHz |
-| TIM4 | CH1 | Motor 2 PWM | 0 | 4499 | 20 kHz |
+| TIM4 | CH2 | Motor 2 PWM | 0 | 4499 | 20 kHz |
 
 ## GPIO Clocks Enabled
 
-GPIOA, GPIOB, GPIOC, GPIOD, GPIOE, GPIOG
+GPIOA, GPIOB, GPIOC, GPIOD, GPIOG
