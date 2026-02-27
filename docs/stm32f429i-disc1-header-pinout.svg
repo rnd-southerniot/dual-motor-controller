@@ -1,0 +1,722 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1700 1550" width="1700" height="1550">
+<defs>
+  <filter id="glow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <style>
+    .p{font-family:'SF Mono','Fira Code',Consolas,monospace;font-weight:600}
+    .n{font-family:'SF Mono',Consolas,monospace;font-weight:400;fill:#6e7681}
+    .t{font-family:'Helvetica Neue',Arial,sans-serif}
+    .badge{font-family:'Helvetica Neue',Arial,sans-serif;font-weight:700;font-size:8px}
+  </style>
+</defs>
+
+<!-- Background -->
+<rect width="1700" height="1550" fill="#0d1117" rx="6"/>
+
+<!-- Title -->
+<text x="850" y="38" text-anchor="middle" class="t" fill="#e6edf3" font-size="26" font-weight="800">STM32F429I-DISC1 Extension Header Pinout</text>
+<text x="850" y="62" text-anchor="middle" class="t" fill="#8b949e" font-size="14" font-weight="400">P1 (Left Header) and P2 (Right Header)  |  64 pins each (32 rows x 2 columns)  |  Pin 1 at top</text>
+
+<!-- Header titles -->
+<text x="195" y="100" text-anchor="middle" class="t" fill="#58a6ff" font-size="18" font-weight="700">P1 — Left Header</text>
+<text x="195" y="118" text-anchor="middle" class="t" fill="#6e7681" font-size="11">Odd pins (left) | Even pins (right)</text>
+<text x="1505" y="100" text-anchor="middle" class="t" fill="#58a6ff" font-size="18" font-weight="700">P2 — Right Header</text>
+<text x="1505" y="118" text-anchor="middle" class="t" fill="#6e7681" font-size="11">Odd pins (left) | Even pins (right)</text>
+
+<!-- ============================================ -->
+<!-- P1 LEFT HEADER - Header body -->
+<!-- ============================================ -->
+<rect x="178" y="132" width="35" height="1074" rx="3" fill="#1a1a1a" stroke="#444" stroke-width="1.5"/>
+<text x="195" y="1220" text-anchor="middle" class="n" font-size="8">P1</text>
+
+<!-- P1 Row 1: 5V / 5V -->
+<circle cx="165" cy="148" r="7" fill="#ef4444" stroke="#b91c1c" stroke-width="1"/>
+<text x="148" y="152" text-anchor="end" class="p" fill="#ef4444" font-size="11">5V</text>
+<text x="68" y="152" text-anchor="end" class="n" font-size="9">1</text>
+<circle cx="226" cy="148" r="7" fill="#ef4444" stroke="#b91c1c" stroke-width="1"/>
+<text x="243" y="152" class="p" fill="#ef4444" font-size="11">5V</text>
+<text x="318" y="152" class="n" font-size="9">2</text>
+
+<!-- P1 Row 2: PF4 / PF5 -->
+<circle cx="165" cy="182" r="7" fill="#fcd34d" stroke="#d97706" stroke-width="1"/>
+<text x="148" y="186" text-anchor="end" class="p" fill="#fcd34d" font-size="11">PF4</text>
+<text x="68" y="186" text-anchor="end" class="n" font-size="9">3</text>
+<circle cx="226" cy="182" r="7" fill="#fcd34d" stroke="#d97706" stroke-width="1"/>
+<text x="243" y="186" class="p" fill="#fcd34d" font-size="11">PF5</text>
+<text x="318" y="186" class="n" font-size="9">4</text>
+
+<!-- P1 Row 3: PF2 / PF3 -->
+<circle cx="165" cy="216" r="7" fill="#fcd34d" stroke="#d97706" stroke-width="1"/>
+<text x="148" y="220" text-anchor="end" class="p" fill="#fcd34d" font-size="11">PF2</text>
+<text x="68" y="220" text-anchor="end" class="n" font-size="9">5</text>
+<circle cx="226" cy="216" r="7" fill="#fcd34d" stroke="#d97706" stroke-width="1"/>
+<text x="243" y="220" class="p" fill="#fcd34d" font-size="11">PF3</text>
+<text x="318" y="220" class="n" font-size="9">6</text>
+
+<!-- P1 Row 4: PF0 / PF1 -->
+<circle cx="165" cy="250" r="7" fill="#fcd34d" stroke="#d97706" stroke-width="1"/>
+<text x="148" y="254" text-anchor="end" class="p" fill="#fcd34d" font-size="11">PF0</text>
+<text x="68" y="254" text-anchor="end" class="n" font-size="9">7</text>
+<circle cx="226" cy="250" r="7" fill="#fcd34d" stroke="#d97706" stroke-width="1"/>
+<text x="243" y="254" class="p" fill="#fcd34d" font-size="11">PF1</text>
+<text x="318" y="254" class="n" font-size="9">8</text>
+
+<!-- P1 Row 5: PC14 / PC15 (board:LSE) -->
+<circle cx="165" cy="284" r="7" fill="#38bdf8" stroke="#0284c7" stroke-width="1" opacity="0.45"/>
+<text x="148" y="288" text-anchor="end" class="p" fill="#38bdf8" font-size="11" opacity="0.5">PC14</text>
+<text x="68" y="288" text-anchor="end" class="n" font-size="9">9</text>
+<circle cx="226" cy="284" r="7" fill="#38bdf8" stroke="#0284c7" stroke-width="1" opacity="0.45"/>
+<text x="243" y="288" class="p" fill="#38bdf8" font-size="11" opacity="0.5">PC15</text>
+<text x="318" y="288" class="n" font-size="9">10</text>
+
+<!-- P1 Row 6: PE6 / PC13 -->
+<circle cx="165" cy="318" r="7" fill="#86efac" stroke="#16a34a" stroke-width="1"/>
+<text x="148" y="322" text-anchor="end" class="p" fill="#86efac" font-size="11">PE6</text>
+<text x="68" y="322" text-anchor="end" class="n" font-size="9">11</text>
+<circle cx="226" cy="318" r="7" fill="#38bdf8" stroke="#0284c7" stroke-width="1"/>
+<text x="243" y="322" class="p" fill="#38bdf8" font-size="11">PC13</text>
+<text x="318" y="322" class="n" font-size="9">12</text>
+
+<!-- P1 Row 7: PE4 / PE5 -->
+<circle cx="165" cy="352" r="7" fill="#86efac" stroke="#16a34a" stroke-width="1"/>
+<text x="148" y="356" text-anchor="end" class="p" fill="#86efac" font-size="11">PE4</text>
+<text x="68" y="356" text-anchor="end" class="n" font-size="9">13</text>
+<circle cx="226" cy="352" r="7" fill="#86efac" stroke="#16a34a" stroke-width="1"/>
+<text x="243" y="356" class="p" fill="#86efac" font-size="11">PE5</text>
+<text x="318" y="356" class="n" font-size="9">14</text>
+
+<!-- P1 Row 8: PE2 / PE3 -->
+<circle cx="165" cy="386" r="7" fill="#86efac" stroke="#16a34a" stroke-width="1"/>
+<text x="148" y="390" text-anchor="end" class="p" fill="#86efac" font-size="11">PE2</text>
+<text x="68" y="390" text-anchor="end" class="n" font-size="9">15</text>
+<circle cx="226" cy="386" r="7" fill="#86efac" stroke="#16a34a" stroke-width="1"/>
+<text x="243" y="390" class="p" fill="#86efac" font-size="11">PE3</text>
+<text x="318" y="390" class="n" font-size="9">16</text>
+
+<!-- P1 Row 9: PE0 / PE1 -->
+<circle cx="165" cy="420" r="7" fill="#86efac" stroke="#16a34a" stroke-width="1"/>
+<text x="148" y="424" text-anchor="end" class="p" fill="#86efac" font-size="11">PE0</text>
+<text x="68" y="424" text-anchor="end" class="n" font-size="9">17</text>
+<circle cx="226" cy="420" r="7" fill="#86efac" stroke="#16a34a" stroke-width="1"/>
+<text x="243" y="424" class="p" fill="#86efac" font-size="11">PE1</text>
+<text x="318" y="424" class="n" font-size="9">18</text>
+
+<!-- P1 Row 10: PB8 / PB9 (board:LCD) -->
+<circle cx="165" cy="454" r="7" fill="#2dd4bf" stroke="#0d9488" stroke-width="1" opacity="0.45"/>
+<text x="148" y="458" text-anchor="end" class="p" fill="#2dd4bf" font-size="11" opacity="0.5">PB8</text>
+<text x="68" y="458" text-anchor="end" class="n" font-size="9">19</text>
+<circle cx="226" cy="454" r="7" fill="#2dd4bf" stroke="#0d9488" stroke-width="1" opacity="0.45"/>
+<text x="243" y="458" class="p" fill="#2dd4bf" font-size="11" opacity="0.5">PB9</text>
+<text x="318" y="458" class="n" font-size="9">20</text>
+
+<!-- P1 Row 11: BOOT0 / VDD -->
+<circle cx="165" cy="488" r="7" fill="#9ca3af" stroke="#6b7280" stroke-width="1"/>
+<text x="148" y="492" text-anchor="end" class="p" fill="#9ca3af" font-size="11">BOOT0</text>
+<text x="68" y="492" text-anchor="end" class="n" font-size="9">21</text>
+<circle cx="226" cy="488" r="7" fill="#f87171" stroke="#dc2626" stroke-width="1"/>
+<text x="243" y="492" class="p" fill="#f87171" font-size="11">VDD</text>
+<text x="318" y="492" class="n" font-size="9">22</text>
+
+<!-- P1 Row 12: PB6 / PB7 -->
+<circle cx="165" cy="522" r="7" fill="#2dd4bf" stroke="#0d9488" stroke-width="1"/>
+<text x="148" y="526" text-anchor="end" class="p" fill="#2dd4bf" font-size="11">PB6</text>
+<text x="68" y="526" text-anchor="end" class="n" font-size="9">23</text>
+<circle cx="226" cy="522" r="7" fill="#2dd4bf" stroke="#0d9488" stroke-width="1"/>
+<text x="243" y="526" class="p" fill="#2dd4bf" font-size="11">PB7</text>
+<text x="318" y="526" class="n" font-size="9">24</text>
+
+<!-- P1 Row 13: PB4* (MOTOR PWM) / PB5 -->
+<circle cx="165" cy="556" r="9" fill="#f97316" stroke="#fff" stroke-width="2" filter="url(#glow)"/>
+<text x="148" y="560" text-anchor="end" class="p" fill="#f97316" font-size="11" font-weight="800">PB4</text>
+<text x="68" y="560" text-anchor="end" class="n" font-size="9">25</text>
+<rect x="3" y="548" width="60" height="16" rx="4" fill="#f97316" fill-opacity="0.2" stroke="#f97316" stroke-width="1"/>
+<text x="33" y="560" text-anchor="middle" class="badge" fill="#f97316">MOT PWM</text>
+<circle cx="226" cy="556" r="7" fill="#2dd4bf" stroke="#0d9488" stroke-width="1"/>
+<text x="243" y="560" class="p" fill="#2dd4bf" font-size="11">PB5</text>
+<text x="318" y="560" class="n" font-size="9">26</text>
+
+<!-- P1 Row 14: PG15 / PB3 -->
+<circle cx="165" cy="590" r="7" fill="#f9a8d4" stroke="#db2777" stroke-width="1"/>
+<text x="148" y="594" text-anchor="end" class="p" fill="#f9a8d4" font-size="11">PG15</text>
+<text x="68" y="594" text-anchor="end" class="n" font-size="9">27</text>
+<circle cx="226" cy="590" r="7" fill="#2dd4bf" stroke="#0d9488" stroke-width="1"/>
+<text x="243" y="594" class="p" fill="#2dd4bf" font-size="11">PB3</text>
+<text x="318" y="594" class="n" font-size="9">28</text>
+
+<!-- P1 Row 15: PG13* (LED3) / PG14* (LED4) -->
+<circle cx="165" cy="624" r="9" fill="#eab308" stroke="#fff" stroke-width="2" filter="url(#glow)"/>
+<text x="148" y="628" text-anchor="end" class="p" fill="#eab308" font-size="11" font-weight="800">PG13</text>
+<text x="68" y="628" text-anchor="end" class="n" font-size="9">29</text>
+<rect x="3" y="616" width="60" height="16" rx="4" fill="#eab308" fill-opacity="0.2" stroke="#eab308" stroke-width="1"/>
+<text x="33" y="628" text-anchor="middle" class="badge" fill="#eab308">LED3 GRN</text>
+<circle cx="226" cy="624" r="9" fill="#eab308" stroke="#fff" stroke-width="2" filter="url(#glow)"/>
+<text x="243" y="628" class="p" fill="#eab308" font-size="11" font-weight="800">PG14</text>
+<text x="318" y="628" class="n" font-size="9">30</text>
+<rect x="327" y="616" width="56" height="16" rx="4" fill="#eab308" fill-opacity="0.2" stroke="#eab308" stroke-width="1"/>
+<text x="355" y="628" text-anchor="middle" class="badge" fill="#eab308">LED4 RED</text>
+
+<!-- P1 Row 16: PG11 / PG12 (board:LCD) -->
+<circle cx="165" cy="658" r="7" fill="#f9a8d4" stroke="#db2777" stroke-width="1" opacity="0.45"/>
+<text x="148" y="662" text-anchor="end" class="p" fill="#f9a8d4" font-size="11" opacity="0.5">PG11</text>
+<text x="68" y="662" text-anchor="end" class="n" font-size="9">31</text>
+<circle cx="226" cy="658" r="7" fill="#f9a8d4" stroke="#db2777" stroke-width="1" opacity="0.45"/>
+<text x="243" y="662" class="p" fill="#f9a8d4" font-size="11" opacity="0.5">PG12</text>
+<text x="318" y="662" class="n" font-size="9">32</text>
+
+<!-- P1 Row 17: PG9 / PG10 (board:LCD) -->
+<circle cx="165" cy="692" r="7" fill="#f9a8d4" stroke="#db2777" stroke-width="1"/>
+<text x="148" y="696" text-anchor="end" class="p" fill="#f9a8d4" font-size="11">PG9</text>
+<text x="68" y="696" text-anchor="end" class="n" font-size="9">33</text>
+<circle cx="226" cy="692" r="7" fill="#f9a8d4" stroke="#db2777" stroke-width="1" opacity="0.45"/>
+<text x="243" y="696" class="p" fill="#f9a8d4" font-size="11" opacity="0.5">PG10</text>
+<text x="318" y="696" class="n" font-size="9">34</text>
+
+<!-- P1 Row 18: PD7 / PD6 (board:LCD) -->
+<circle cx="165" cy="726" r="7" fill="#fb923c" stroke="#c2410c" stroke-width="1"/>
+<text x="148" y="730" text-anchor="end" class="p" fill="#fb923c" font-size="11">PD7</text>
+<text x="68" y="730" text-anchor="end" class="n" font-size="9">35</text>
+<circle cx="226" cy="726" r="7" fill="#fb923c" stroke="#c2410c" stroke-width="1" opacity="0.45"/>
+<text x="243" y="730" class="p" fill="#fb923c" font-size="11" opacity="0.5">PD6</text>
+<text x="318" y="730" class="n" font-size="9">36</text>
+
+<!-- P1 Row 19: PD5 / PD4 -->
+<circle cx="165" cy="760" r="7" fill="#fb923c" stroke="#c2410c" stroke-width="1"/>
+<text x="148" y="764" text-anchor="end" class="p" fill="#fb923c" font-size="11">PD5</text>
+<text x="68" y="764" text-anchor="end" class="n" font-size="9">37</text>
+<circle cx="226" cy="760" r="7" fill="#fb923c" stroke="#c2410c" stroke-width="1"/>
+<text x="243" y="764" class="p" fill="#fb923c" font-size="11">PD4</text>
+<text x="318" y="764" class="n" font-size="9">38</text>
+
+<!-- P1 Row 20: PD3 (board:LCD) / PD2 -->
+<circle cx="165" cy="794" r="7" fill="#fb923c" stroke="#c2410c" stroke-width="1" opacity="0.45"/>
+<text x="148" y="798" text-anchor="end" class="p" fill="#fb923c" font-size="11" opacity="0.5">PD3</text>
+<text x="68" y="798" text-anchor="end" class="n" font-size="9">39</text>
+<circle cx="226" cy="794" r="7" fill="#fb923c" stroke="#c2410c" stroke-width="1"/>
+<text x="243" y="798" class="p" fill="#fb923c" font-size="11">PD2</text>
+<text x="318" y="798" class="n" font-size="9">40</text>
+
+<!-- P1 Row 21: PD1 / PD0 -->
+<circle cx="165" cy="828" r="7" fill="#fb923c" stroke="#c2410c" stroke-width="1"/>
+<text x="148" y="832" text-anchor="end" class="p" fill="#fb923c" font-size="11">PD1</text>
+<text x="68" y="832" text-anchor="end" class="n" font-size="9">41</text>
+<circle cx="226" cy="828" r="7" fill="#fb923c" stroke="#c2410c" stroke-width="1"/>
+<text x="243" y="832" class="p" fill="#fb923c" font-size="11">PD0</text>
+<text x="318" y="832" class="n" font-size="9">42</text>
+
+<!-- P1 Row 22: PC12 / PC11 -->
+<circle cx="165" cy="862" r="7" fill="#38bdf8" stroke="#0284c7" stroke-width="1"/>
+<text x="148" y="866" text-anchor="end" class="p" fill="#38bdf8" font-size="11">PC12</text>
+<text x="68" y="866" text-anchor="end" class="n" font-size="9">43</text>
+<circle cx="226" cy="862" r="7" fill="#38bdf8" stroke="#0284c7" stroke-width="1"/>
+<text x="243" y="866" class="p" fill="#38bdf8" font-size="11">PC11</text>
+<text x="318" y="866" class="n" font-size="9">44</text>
+
+<!-- P1 Row 23: PC10 (board:LCD) / PA15 (board:touch) -->
+<circle cx="165" cy="896" r="7" fill="#38bdf8" stroke="#0284c7" stroke-width="1" opacity="0.45"/>
+<text x="148" y="900" text-anchor="end" class="p" fill="#38bdf8" font-size="11" opacity="0.5">PC10</text>
+<text x="68" y="900" text-anchor="end" class="n" font-size="9">45</text>
+<circle cx="226" cy="896" r="7" fill="#c084fc" stroke="#9333ea" stroke-width="1" opacity="0.45"/>
+<text x="243" y="900" class="p" fill="#c084fc" font-size="11" opacity="0.5">PA15</text>
+<text x="318" y="900" class="n" font-size="9">46</text>
+
+<!-- P1 Row 24: PA14 (board:SWD) / PA13 (board:SWD) -->
+<circle cx="165" cy="930" r="7" fill="#c084fc" stroke="#9333ea" stroke-width="1" opacity="0.45"/>
+<text x="148" y="934" text-anchor="end" class="p" fill="#c084fc" font-size="11" opacity="0.5">PA14</text>
+<text x="68" y="934" text-anchor="end" class="n" font-size="9">47</text>
+<circle cx="226" cy="930" r="7" fill="#c084fc" stroke="#9333ea" stroke-width="1" opacity="0.45"/>
+<text x="243" y="934" class="p" fill="#c084fc" font-size="11" opacity="0.5">PA13</text>
+<text x="318" y="934" class="n" font-size="9">48</text>
+
+<!-- P1 Row 25: PA12 (board:LCD) / PA11 (board:LCD) -->
+<circle cx="165" cy="964" r="7" fill="#c084fc" stroke="#9333ea" stroke-width="1" opacity="0.45"/>
+<text x="148" y="968" text-anchor="end" class="p" fill="#c084fc" font-size="11" opacity="0.5">PA12</text>
+<text x="68" y="968" text-anchor="end" class="n" font-size="9">49</text>
+<circle cx="226" cy="964" r="7" fill="#c084fc" stroke="#9333ea" stroke-width="1" opacity="0.45"/>
+<text x="243" y="968" class="p" fill="#c084fc" font-size="11" opacity="0.5">PA11</text>
+<text x="318" y="968" class="n" font-size="9">50</text>
+
+<!-- P1 Row 26: PA10* (UART RX) / PA9* (UART TX) -->
+<circle cx="165" cy="998" r="9" fill="#22c55e" stroke="#fff" stroke-width="2" filter="url(#glow)"/>
+<text x="148" y="1002" text-anchor="end" class="p" fill="#22c55e" font-size="11" font-weight="800">PA10</text>
+<text x="68" y="1002" text-anchor="end" class="n" font-size="9">51</text>
+<rect x="3" y="990" width="60" height="16" rx="4" fill="#22c55e" fill-opacity="0.2" stroke="#22c55e" stroke-width="1"/>
+<text x="33" y="1002" text-anchor="middle" class="badge" fill="#22c55e">UART RX</text>
+<circle cx="226" cy="998" r="9" fill="#22c55e" stroke="#fff" stroke-width="2" filter="url(#glow)"/>
+<text x="243" y="1002" class="p" fill="#22c55e" font-size="11" font-weight="800">PA9</text>
+<text x="318" y="1002" class="n" font-size="9">52</text>
+<rect x="327" y="990" width="56" height="16" rx="4" fill="#22c55e" fill-opacity="0.2" stroke="#22c55e" stroke-width="1"/>
+<text x="355" y="1002" text-anchor="middle" class="badge" fill="#22c55e">UART TX</text>
+
+<!-- P1 Row 27: PA8 (board:touch) / PC9 (board:touch) -->
+<circle cx="165" cy="1032" r="7" fill="#c084fc" stroke="#9333ea" stroke-width="1" opacity="0.45"/>
+<text x="148" y="1036" text-anchor="end" class="p" fill="#c084fc" font-size="11" opacity="0.5">PA8</text>
+<text x="68" y="1036" text-anchor="end" class="n" font-size="9">53</text>
+<circle cx="226" cy="1032" r="7" fill="#38bdf8" stroke="#0284c7" stroke-width="1" opacity="0.45"/>
+<text x="243" y="1036" class="p" fill="#38bdf8" font-size="11" opacity="0.5">PC9</text>
+<text x="318" y="1036" class="n" font-size="9">54</text>
+
+<!-- P1 Row 28: PC8 / PC7 (board:LCD) -->
+<circle cx="165" cy="1066" r="7" fill="#38bdf8" stroke="#0284c7" stroke-width="1"/>
+<text x="148" y="1070" text-anchor="end" class="p" fill="#38bdf8" font-size="11">PC8</text>
+<text x="68" y="1070" text-anchor="end" class="n" font-size="9">55</text>
+<circle cx="226" cy="1066" r="7" fill="#38bdf8" stroke="#0284c7" stroke-width="1" opacity="0.45"/>
+<text x="243" y="1070" class="p" fill="#38bdf8" font-size="11" opacity="0.5">PC7</text>
+<text x="318" y="1070" class="n" font-size="9">56</text>
+
+<!-- P1 Row 29: PC6 (board:LCD) / PG8 -->
+<circle cx="165" cy="1100" r="7" fill="#38bdf8" stroke="#0284c7" stroke-width="1" opacity="0.45"/>
+<text x="148" y="1104" text-anchor="end" class="p" fill="#38bdf8" font-size="11" opacity="0.5">PC6</text>
+<text x="68" y="1104" text-anchor="end" class="n" font-size="9">57</text>
+<circle cx="226" cy="1100" r="7" fill="#f9a8d4" stroke="#db2777" stroke-width="1"/>
+<text x="243" y="1104" class="p" fill="#f9a8d4" font-size="11">PG8</text>
+<text x="318" y="1104" class="n" font-size="9">58</text>
+
+<!-- P1 Row 30: PG7 (board:LCD) / PG6 (board:LCD) -->
+<circle cx="165" cy="1134" r="7" fill="#f9a8d4" stroke="#db2777" stroke-width="1" opacity="0.45"/>
+<text x="148" y="1138" text-anchor="end" class="p" fill="#f9a8d4" font-size="11" opacity="0.5">PG7</text>
+<text x="68" y="1138" text-anchor="end" class="n" font-size="9">59</text>
+<circle cx="226" cy="1134" r="7" fill="#f9a8d4" stroke="#db2777" stroke-width="1" opacity="0.45"/>
+<text x="243" y="1138" class="p" fill="#f9a8d4" font-size="11" opacity="0.5">PG6</text>
+<text x="318" y="1138" class="n" font-size="9">60</text>
+
+<!-- P1 Row 31: PG5 / PG4 -->
+<circle cx="165" cy="1168" r="7" fill="#f9a8d4" stroke="#db2777" stroke-width="1"/>
+<text x="148" y="1172" text-anchor="end" class="p" fill="#f9a8d4" font-size="11">PG5</text>
+<text x="68" y="1172" text-anchor="end" class="n" font-size="9">61</text>
+<circle cx="226" cy="1168" r="7" fill="#f9a8d4" stroke="#db2777" stroke-width="1"/>
+<text x="243" y="1172" class="p" fill="#f9a8d4" font-size="11">PG4</text>
+<text x="318" y="1172" class="n" font-size="9">62</text>
+
+<!-- P1 Row 32: GND / GND -->
+<circle cx="165" cy="1202" r="7" fill="#4b5563" stroke="#374151" stroke-width="1"/>
+<text x="148" y="1206" text-anchor="end" class="p" fill="#6b7280" font-size="11">GND</text>
+<text x="68" y="1206" text-anchor="end" class="n" font-size="9">63</text>
+<circle cx="226" cy="1202" r="7" fill="#4b5563" stroke="#374151" stroke-width="1"/>
+<text x="243" y="1206" class="p" fill="#6b7280" font-size="11">GND</text>
+<text x="318" y="1206" class="n" font-size="9">64</text>
+
+<!-- ============================================ -->
+<!-- P2 RIGHT HEADER - Header body -->
+<!-- ============================================ -->
+<rect x="1490" y="132" width="35" height="1074" rx="3" fill="#1a1a1a" stroke="#444" stroke-width="1.5"/>
+<text x="1507" y="1220" text-anchor="middle" class="n" font-size="8">P2</text>
+
+<!-- P2 Row 1: 3V / 3V -->
+<circle cx="1477" cy="148" r="7" fill="#f87171" stroke="#dc2626" stroke-width="1"/>
+<text x="1460" y="152" text-anchor="end" class="p" fill="#f87171" font-size="11">3V3</text>
+<text x="1395" y="152" text-anchor="end" class="n" font-size="9">1</text>
+<circle cx="1538" cy="148" r="7" fill="#f87171" stroke="#dc2626" stroke-width="1"/>
+<text x="1555" y="152" class="p" fill="#f87171" font-size="11">3V3</text>
+<text x="1632" y="152" class="n" font-size="9">2</text>
+
+<!-- P2 Row 2: PF6 / NC -->
+<circle cx="1477" cy="182" r="7" fill="#fcd34d" stroke="#d97706" stroke-width="1"/>
+<text x="1460" y="186" text-anchor="end" class="p" fill="#fcd34d" font-size="11">PF6</text>
+<text x="1395" y="186" text-anchor="end" class="n" font-size="9">3</text>
+<circle cx="1538" cy="182" r="7" fill="#374151" stroke="#1f2937" stroke-width="1"/>
+<text x="1555" y="186" class="p" fill="#4b5563" font-size="11">NC</text>
+<text x="1632" y="186" class="n" font-size="9">4</text>
+
+<!-- P2 Row 3: PF8 (board:gyro) / PF7 (board:gyro) -->
+<circle cx="1477" cy="216" r="7" fill="#fcd34d" stroke="#d97706" stroke-width="1" opacity="0.45"/>
+<text x="1460" y="220" text-anchor="end" class="p" fill="#fcd34d" font-size="11" opacity="0.5">PF8</text>
+<text x="1395" y="220" text-anchor="end" class="n" font-size="9">5</text>
+<circle cx="1538" cy="216" r="7" fill="#fcd34d" stroke="#d97706" stroke-width="1" opacity="0.45"/>
+<text x="1555" y="220" class="p" fill="#fcd34d" font-size="11" opacity="0.5">PF7</text>
+<text x="1632" y="220" class="n" font-size="9">6</text>
+
+<!-- P2 Row 4: PF10 (board:LCD) / PF9 (board:gyro) -->
+<circle cx="1477" cy="250" r="7" fill="#fcd34d" stroke="#d97706" stroke-width="1" opacity="0.45"/>
+<text x="1460" y="254" text-anchor="end" class="p" fill="#fcd34d" font-size="11" opacity="0.5">PF10</text>
+<text x="1395" y="254" text-anchor="end" class="n" font-size="9">7</text>
+<circle cx="1538" cy="250" r="7" fill="#fcd34d" stroke="#d97706" stroke-width="1" opacity="0.45"/>
+<text x="1555" y="254" class="p" fill="#fcd34d" font-size="11" opacity="0.5">PF9</text>
+<text x="1632" y="254" class="n" font-size="9">8</text>
+
+<!-- P2 Row 5: PH1 (board:HSE) / PH0 (board:HSE) -->
+<circle cx="1477" cy="284" r="7" fill="#94a3b8" stroke="#64748b" stroke-width="1" opacity="0.45"/>
+<text x="1460" y="288" text-anchor="end" class="p" fill="#94a3b8" font-size="11" opacity="0.5">PH1</text>
+<text x="1395" y="288" text-anchor="end" class="n" font-size="9">9</text>
+<circle cx="1538" cy="284" r="7" fill="#94a3b8" stroke="#64748b" stroke-width="1" opacity="0.45"/>
+<text x="1555" y="288" class="p" fill="#94a3b8" font-size="11" opacity="0.5">PH0</text>
+<text x="1632" y="288" class="n" font-size="9">10</text>
+
+<!-- P2 Row 6: GND / NRST -->
+<circle cx="1477" cy="318" r="7" fill="#4b5563" stroke="#374151" stroke-width="1"/>
+<text x="1460" y="322" text-anchor="end" class="p" fill="#6b7280" font-size="11">GND</text>
+<text x="1395" y="322" text-anchor="end" class="n" font-size="9">11</text>
+<circle cx="1538" cy="318" r="7" fill="#9ca3af" stroke="#6b7280" stroke-width="1"/>
+<text x="1555" y="322" class="p" fill="#9ca3af" font-size="11">NRST</text>
+<text x="1632" y="322" class="n" font-size="9">12</text>
+
+<!-- P2 Row 7: PC1 (board:gyro) / PC0 -->
+<circle cx="1477" cy="352" r="7" fill="#38bdf8" stroke="#0284c7" stroke-width="1" opacity="0.45"/>
+<text x="1460" y="356" text-anchor="end" class="p" fill="#38bdf8" font-size="11" opacity="0.5">PC1</text>
+<text x="1395" y="356" text-anchor="end" class="n" font-size="9">13</text>
+<circle cx="1538" cy="352" r="7" fill="#38bdf8" stroke="#0284c7" stroke-width="1"/>
+<text x="1555" y="356" class="p" fill="#38bdf8" font-size="11">PC0</text>
+<text x="1632" y="356" class="n" font-size="9">14</text>
+
+<!-- P2 Row 8: PC3 / PC2 (board:LCD) -->
+<circle cx="1477" cy="386" r="7" fill="#38bdf8" stroke="#0284c7" stroke-width="1"/>
+<text x="1460" y="390" text-anchor="end" class="p" fill="#38bdf8" font-size="11">PC3</text>
+<text x="1395" y="390" text-anchor="end" class="n" font-size="9">15</text>
+<circle cx="1538" cy="386" r="7" fill="#38bdf8" stroke="#0284c7" stroke-width="1" opacity="0.45"/>
+<text x="1555" y="390" class="p" fill="#38bdf8" font-size="11" opacity="0.5">PC2</text>
+<text x="1632" y="390" class="n" font-size="9">16</text>
+
+<!-- P2 Row 9: PA1 (board:gyro) / PA0* (USER BTN) -->
+<circle cx="1477" cy="420" r="7" fill="#c084fc" stroke="#9333ea" stroke-width="1" opacity="0.45"/>
+<text x="1460" y="424" text-anchor="end" class="p" fill="#c084fc" font-size="11" opacity="0.5">PA1</text>
+<text x="1395" y="424" text-anchor="end" class="n" font-size="9">17</text>
+<circle cx="1538" cy="420" r="9" fill="#06b6d4" stroke="#fff" stroke-width="2" filter="url(#glow)"/>
+<text x="1555" y="424" class="p" fill="#06b6d4" font-size="11" font-weight="800">PA0</text>
+<text x="1632" y="424" class="n" font-size="9">18</text>
+<rect x="1641" y="412" width="55" height="16" rx="4" fill="#06b6d4" fill-opacity="0.2" stroke="#06b6d4" stroke-width="1"/>
+<text x="1668" y="424" text-anchor="middle" class="badge" fill="#06b6d4">USR BTN</text>
+
+<!-- P2 Row 10: PA3 (board:LCD) / PA2 (board:gyro) -->
+<circle cx="1477" cy="454" r="7" fill="#c084fc" stroke="#9333ea" stroke-width="1" opacity="0.45"/>
+<text x="1460" y="458" text-anchor="end" class="p" fill="#c084fc" font-size="11" opacity="0.5">PA3</text>
+<text x="1395" y="458" text-anchor="end" class="n" font-size="9">19</text>
+<circle cx="1538" cy="454" r="7" fill="#c084fc" stroke="#9333ea" stroke-width="1" opacity="0.45"/>
+<text x="1555" y="458" class="p" fill="#c084fc" font-size="11" opacity="0.5">PA2</text>
+<text x="1632" y="458" class="n" font-size="9">20</text>
+
+<!-- P2 Row 11: PA5* (MOTOR DIR A) / PA4 (board:LCD) -->
+<circle cx="1477" cy="488" r="9" fill="#ef4444" stroke="#fff" stroke-width="2" filter="url(#glow)"/>
+<text x="1460" y="492" text-anchor="end" class="p" fill="#ef4444" font-size="11" font-weight="800">PA5</text>
+<text x="1395" y="492" text-anchor="end" class="n" font-size="9">21</text>
+<rect x="1320" y="480" width="65" height="16" rx="4" fill="#ef4444" fill-opacity="0.2" stroke="#ef4444" stroke-width="1"/>
+<text x="1352" y="492" text-anchor="middle" class="badge" fill="#ef4444">DIR A IN1</text>
+<circle cx="1538" cy="488" r="7" fill="#c084fc" stroke="#9333ea" stroke-width="1" opacity="0.45"/>
+<text x="1555" y="492" class="p" fill="#c084fc" font-size="11" opacity="0.5">PA4</text>
+<text x="1632" y="492" class="n" font-size="9">22</text>
+
+<!-- P2 Row 12: PA7* (MOTOR DIR B) / PA6 (board:LCD) -->
+<circle cx="1477" cy="522" r="9" fill="#ef4444" stroke="#fff" stroke-width="2" filter="url(#glow)"/>
+<text x="1460" y="526" text-anchor="end" class="p" fill="#ef4444" font-size="11" font-weight="800">PA7</text>
+<text x="1395" y="526" text-anchor="end" class="n" font-size="9">23</text>
+<rect x="1320" y="514" width="65" height="16" rx="4" fill="#ef4444" fill-opacity="0.2" stroke="#ef4444" stroke-width="1"/>
+<text x="1352" y="526" text-anchor="middle" class="badge" fill="#ef4444">DIR B IN2</text>
+<circle cx="1538" cy="522" r="7" fill="#c084fc" stroke="#9333ea" stroke-width="1" opacity="0.45"/>
+<text x="1555" y="526" class="p" fill="#c084fc" font-size="11" opacity="0.5">PA6</text>
+<text x="1632" y="526" class="n" font-size="9">24</text>
+
+<!-- P2 Row 13: PC5* (ENCODER B) / PC4* (ENCODER A) -->
+<circle cx="1477" cy="556" r="9" fill="#3b82f6" stroke="#fff" stroke-width="2" filter="url(#glow)"/>
+<text x="1460" y="560" text-anchor="end" class="p" fill="#3b82f6" font-size="11" font-weight="800">PC5</text>
+<text x="1395" y="560" text-anchor="end" class="n" font-size="9">25</text>
+<rect x="1320" y="548" width="65" height="16" rx="4" fill="#3b82f6" fill-opacity="0.2" stroke="#3b82f6" stroke-width="1"/>
+<text x="1352" y="560" text-anchor="middle" class="badge" fill="#3b82f6">ENC Ch B</text>
+<circle cx="1538" cy="556" r="9" fill="#3b82f6" stroke="#fff" stroke-width="2" filter="url(#glow)"/>
+<text x="1555" y="560" class="p" fill="#3b82f6" font-size="11" font-weight="800">PC4</text>
+<text x="1632" y="560" class="n" font-size="9">26</text>
+<rect x="1641" y="548" width="55" height="16" rx="4" fill="#3b82f6" fill-opacity="0.2" stroke="#3b82f6" stroke-width="1"/>
+<text x="1668" y="560" text-anchor="middle" class="badge" fill="#3b82f6">ENC Ch A</text>
+
+<!-- P2 Row 14: PB1 (board:LCD) / PB0 (board:LCD) -->
+<circle cx="1477" cy="590" r="7" fill="#2dd4bf" stroke="#0d9488" stroke-width="1" opacity="0.45"/>
+<text x="1460" y="594" text-anchor="end" class="p" fill="#2dd4bf" font-size="11" opacity="0.5">PB1</text>
+<text x="1395" y="594" text-anchor="end" class="n" font-size="9">27</text>
+<circle cx="1538" cy="590" r="7" fill="#2dd4bf" stroke="#0d9488" stroke-width="1" opacity="0.45"/>
+<text x="1555" y="594" class="p" fill="#2dd4bf" font-size="11" opacity="0.5">PB0</text>
+<text x="1632" y="594" class="n" font-size="9">28</text>
+
+<!-- P2 Row 15: GND / PB2 -->
+<circle cx="1477" cy="624" r="7" fill="#4b5563" stroke="#374151" stroke-width="1"/>
+<text x="1460" y="628" text-anchor="end" class="p" fill="#6b7280" font-size="11">GND</text>
+<text x="1395" y="628" text-anchor="end" class="n" font-size="9">29</text>
+<circle cx="1538" cy="624" r="7" fill="#2dd4bf" stroke="#0d9488" stroke-width="1"/>
+<text x="1555" y="628" class="p" fill="#2dd4bf" font-size="11">PB2</text>
+<text x="1632" y="628" class="n" font-size="9">30</text>
+
+<!-- P2 Row 16: PF12 / PF11 -->
+<circle cx="1477" cy="658" r="7" fill="#fcd34d" stroke="#d97706" stroke-width="1"/>
+<text x="1460" y="662" text-anchor="end" class="p" fill="#fcd34d" font-size="11">PF12</text>
+<text x="1395" y="662" text-anchor="end" class="n" font-size="9">31</text>
+<circle cx="1538" cy="658" r="7" fill="#fcd34d" stroke="#d97706" stroke-width="1"/>
+<text x="1555" y="662" class="p" fill="#fcd34d" font-size="11">PF11</text>
+<text x="1632" y="662" class="n" font-size="9">32</text>
+
+<!-- P2 Row 17: PF14 / PF13 -->
+<circle cx="1477" cy="692" r="7" fill="#fcd34d" stroke="#d97706" stroke-width="1"/>
+<text x="1460" y="696" text-anchor="end" class="p" fill="#fcd34d" font-size="11">PF14</text>
+<text x="1395" y="696" text-anchor="end" class="n" font-size="9">33</text>
+<circle cx="1538" cy="692" r="7" fill="#fcd34d" stroke="#d97706" stroke-width="1"/>
+<text x="1555" y="696" class="p" fill="#fcd34d" font-size="11">PF13</text>
+<text x="1632" y="696" class="n" font-size="9">34</text>
+
+<!-- P2 Row 18: PG0 / PF15 -->
+<circle cx="1477" cy="726" r="7" fill="#f9a8d4" stroke="#db2777" stroke-width="1"/>
+<text x="1460" y="730" text-anchor="end" class="p" fill="#f9a8d4" font-size="11">PG0</text>
+<text x="1395" y="730" text-anchor="end" class="n" font-size="9">35</text>
+<circle cx="1538" cy="726" r="7" fill="#fcd34d" stroke="#d97706" stroke-width="1"/>
+<text x="1555" y="730" class="p" fill="#fcd34d" font-size="11">PF15</text>
+<text x="1632" y="730" class="n" font-size="9">36</text>
+
+<!-- P2 Row 19: PE7 / PG1 -->
+<circle cx="1477" cy="760" r="7" fill="#86efac" stroke="#16a34a" stroke-width="1"/>
+<text x="1460" y="764" text-anchor="end" class="p" fill="#86efac" font-size="11">PE7</text>
+<text x="1395" y="764" text-anchor="end" class="n" font-size="9">37</text>
+<circle cx="1538" cy="760" r="7" fill="#f9a8d4" stroke="#db2777" stroke-width="1"/>
+<text x="1555" y="764" class="p" fill="#f9a8d4" font-size="11">PG1</text>
+<text x="1632" y="764" class="n" font-size="9">38</text>
+
+<!-- P2 Row 20: PE9 / PE8 -->
+<circle cx="1477" cy="794" r="7" fill="#86efac" stroke="#16a34a" stroke-width="1"/>
+<text x="1460" y="798" text-anchor="end" class="p" fill="#86efac" font-size="11">PE9</text>
+<text x="1395" y="798" text-anchor="end" class="n" font-size="9">39</text>
+<circle cx="1538" cy="794" r="7" fill="#86efac" stroke="#16a34a" stroke-width="1"/>
+<text x="1555" y="798" class="p" fill="#86efac" font-size="11">PE8</text>
+<text x="1632" y="798" class="n" font-size="9">40</text>
+
+<!-- P2 Row 21: PE11 / PE10 -->
+<circle cx="1477" cy="828" r="7" fill="#86efac" stroke="#16a34a" stroke-width="1"/>
+<text x="1460" y="832" text-anchor="end" class="p" fill="#86efac" font-size="11">PE11</text>
+<text x="1395" y="832" text-anchor="end" class="n" font-size="9">41</text>
+<circle cx="1538" cy="828" r="7" fill="#86efac" stroke="#16a34a" stroke-width="1"/>
+<text x="1555" y="832" class="p" fill="#86efac" font-size="11">PE10</text>
+<text x="1632" y="832" class="n" font-size="9">42</text>
+
+<!-- P2 Row 22: PE13 / PE12 -->
+<circle cx="1477" cy="862" r="7" fill="#86efac" stroke="#16a34a" stroke-width="1"/>
+<text x="1460" y="866" text-anchor="end" class="p" fill="#86efac" font-size="11">PE13</text>
+<text x="1395" y="866" text-anchor="end" class="n" font-size="9">43</text>
+<circle cx="1538" cy="862" r="7" fill="#86efac" stroke="#16a34a" stroke-width="1"/>
+<text x="1555" y="866" class="p" fill="#86efac" font-size="11">PE12</text>
+<text x="1632" y="866" class="n" font-size="9">44</text>
+
+<!-- P2 Row 23: PE15 / PE14 -->
+<circle cx="1477" cy="896" r="7" fill="#86efac" stroke="#16a34a" stroke-width="1"/>
+<text x="1460" y="900" text-anchor="end" class="p" fill="#86efac" font-size="11">PE15</text>
+<text x="1395" y="900" text-anchor="end" class="n" font-size="9">45</text>
+<circle cx="1538" cy="896" r="7" fill="#86efac" stroke="#16a34a" stroke-width="1"/>
+<text x="1555" y="900" class="p" fill="#86efac" font-size="11">PE14</text>
+<text x="1632" y="900" class="n" font-size="9">46</text>
+
+<!-- P2 Row 24: PB11 (board:LCD) / PB10 (board:LCD) -->
+<circle cx="1477" cy="930" r="7" fill="#2dd4bf" stroke="#0d9488" stroke-width="1" opacity="0.45"/>
+<text x="1460" y="934" text-anchor="end" class="p" fill="#2dd4bf" font-size="11" opacity="0.5">PB11</text>
+<text x="1395" y="934" text-anchor="end" class="n" font-size="9">47</text>
+<circle cx="1538" cy="930" r="7" fill="#2dd4bf" stroke="#0d9488" stroke-width="1" opacity="0.45"/>
+<text x="1555" y="934" class="p" fill="#2dd4bf" font-size="11" opacity="0.5">PB10</text>
+<text x="1632" y="934" class="n" font-size="9">48</text>
+
+<!-- P2 Row 25: PB13 / PB12 -->
+<circle cx="1477" cy="964" r="7" fill="#2dd4bf" stroke="#0d9488" stroke-width="1"/>
+<text x="1460" y="968" text-anchor="end" class="p" fill="#2dd4bf" font-size="11">PB13</text>
+<text x="1395" y="968" text-anchor="end" class="n" font-size="9">49</text>
+<circle cx="1538" cy="964" r="7" fill="#2dd4bf" stroke="#0d9488" stroke-width="1"/>
+<text x="1555" y="968" class="p" fill="#2dd4bf" font-size="11">PB12</text>
+<text x="1632" y="968" class="n" font-size="9">50</text>
+
+<!-- P2 Row 26: PB15 (board:USB) / PB14 (board:USB) -->
+<circle cx="1477" cy="998" r="7" fill="#2dd4bf" stroke="#0d9488" stroke-width="1" opacity="0.45"/>
+<text x="1460" y="1002" text-anchor="end" class="p" fill="#2dd4bf" font-size="11" opacity="0.5">PB15</text>
+<text x="1395" y="1002" text-anchor="end" class="n" font-size="9">51</text>
+<circle cx="1538" cy="998" r="7" fill="#2dd4bf" stroke="#0d9488" stroke-width="1" opacity="0.45"/>
+<text x="1555" y="1002" class="p" fill="#2dd4bf" font-size="11" opacity="0.5">PB14</text>
+<text x="1632" y="1002" class="n" font-size="9">52</text>
+
+<!-- P2 Row 27: PD9 / PD8 -->
+<circle cx="1477" cy="1032" r="7" fill="#fb923c" stroke="#c2410c" stroke-width="1"/>
+<text x="1460" y="1036" text-anchor="end" class="p" fill="#fb923c" font-size="11">PD9</text>
+<text x="1395" y="1036" text-anchor="end" class="n" font-size="9">53</text>
+<circle cx="1538" cy="1032" r="7" fill="#fb923c" stroke="#c2410c" stroke-width="1"/>
+<text x="1555" y="1036" class="p" fill="#fb923c" font-size="11">PD8</text>
+<text x="1632" y="1036" class="n" font-size="9">54</text>
+
+<!-- P2 Row 28: PD11 / PD10 -->
+<circle cx="1477" cy="1066" r="7" fill="#fb923c" stroke="#c2410c" stroke-width="1"/>
+<text x="1460" y="1070" text-anchor="end" class="p" fill="#fb923c" font-size="11">PD11</text>
+<text x="1395" y="1070" text-anchor="end" class="n" font-size="9">55</text>
+<circle cx="1538" cy="1066" r="7" fill="#fb923c" stroke="#c2410c" stroke-width="1"/>
+<text x="1555" y="1070" class="p" fill="#fb923c" font-size="11">PD10</text>
+<text x="1632" y="1070" class="n" font-size="9">56</text>
+
+<!-- P2 Row 29: PD13 (board:LCD) / PD12 (board:LCD) -->
+<circle cx="1477" cy="1100" r="7" fill="#fb923c" stroke="#c2410c" stroke-width="1" opacity="0.45"/>
+<text x="1460" y="1104" text-anchor="end" class="p" fill="#fb923c" font-size="11" opacity="0.5">PD13</text>
+<text x="1395" y="1104" text-anchor="end" class="n" font-size="9">57</text>
+<circle cx="1538" cy="1100" r="7" fill="#fb923c" stroke="#c2410c" stroke-width="1" opacity="0.45"/>
+<text x="1555" y="1104" class="p" fill="#fb923c" font-size="11" opacity="0.5">PD12</text>
+<text x="1632" y="1104" class="n" font-size="9">58</text>
+
+<!-- P2 Row 30: PD15 / PD14 -->
+<circle cx="1477" cy="1134" r="7" fill="#fb923c" stroke="#c2410c" stroke-width="1"/>
+<text x="1460" y="1138" text-anchor="end" class="p" fill="#fb923c" font-size="11">PD15</text>
+<text x="1395" y="1138" text-anchor="end" class="n" font-size="9">59</text>
+<circle cx="1538" cy="1134" r="7" fill="#fb923c" stroke="#c2410c" stroke-width="1"/>
+<text x="1555" y="1138" class="p" fill="#fb923c" font-size="11">PD14</text>
+<text x="1632" y="1138" class="n" font-size="9">60</text>
+
+<!-- P2 Row 31: PG3 / PG2 -->
+<circle cx="1477" cy="1168" r="7" fill="#f9a8d4" stroke="#db2777" stroke-width="1"/>
+<text x="1460" y="1172" text-anchor="end" class="p" fill="#f9a8d4" font-size="11">PG3</text>
+<text x="1395" y="1172" text-anchor="end" class="n" font-size="9">61</text>
+<circle cx="1538" cy="1168" r="7" fill="#f9a8d4" stroke="#db2777" stroke-width="1"/>
+<text x="1555" y="1172" class="p" fill="#f9a8d4" font-size="11">PG2</text>
+<text x="1632" y="1172" class="n" font-size="9">62</text>
+
+<!-- P2 Row 32: GND / GND -->
+<circle cx="1477" cy="1202" r="7" fill="#4b5563" stroke="#374151" stroke-width="1"/>
+<text x="1460" y="1206" text-anchor="end" class="p" fill="#6b7280" font-size="11">GND</text>
+<text x="1395" y="1206" text-anchor="end" class="n" font-size="9">63</text>
+<circle cx="1538" cy="1202" r="7" fill="#4b5563" stroke="#374151" stroke-width="1"/>
+<text x="1555" y="1206" class="p" fill="#6b7280" font-size="11">GND</text>
+<text x="1632" y="1206" class="n" font-size="9">64</text>
+
+<!-- ============================================ -->
+<!-- CENTER - Board Silhouette -->
+<!-- ============================================ -->
+<g transform="translate(500, 130)">
+  <rect x="0" y="0" width="700" height="1080" rx="10" fill="#122b1e" stroke="#1a6b3c" stroke-width="2" opacity="0.6"/>
+  <text x="350" y="35" text-anchor="middle" class="t" fill="#4ade80" font-size="16" font-weight="700" opacity="0.7">STM32F429I-DISC1</text>
+
+  <!-- USB Mini (top) -->
+  <rect x="80" y="-10" width="80" height="22" rx="3" fill="#444" stroke="#666" stroke-width="1" opacity="0.5"/>
+  <text x="120" y="6" text-anchor="middle" fill="#888" font-size="8" font-family="Arial">USB Mini</text>
+
+  <!-- ST-LINK area -->
+  <rect x="40" y="20" width="620" height="60" rx="4" fill="#0a1f12" stroke="#1a6b3c" stroke-width="0.5" opacity="0.5"/>
+  <text x="350" y="55" text-anchor="middle" fill="#2d8b57" font-size="10" font-family="Arial" opacity="0.7">ST-LINK/V2-B</text>
+
+  <!-- MCU -->
+  <rect x="100" y="200" width="160" height="160" rx="4" fill="#1a1a2a" stroke="#3b82f6" stroke-width="1.5" opacity="0.7"/>
+  <text x="180" y="275" text-anchor="middle" fill="#60a5fa" font-size="11" font-family="Arial" font-weight="600" opacity="0.8">STM32F429</text>
+  <text x="180" y="292" text-anchor="middle" fill="#60a5fa" font-size="9" font-family="Arial" opacity="0.6">LQFP144</text>
+  <text x="180" y="308" text-anchor="middle" fill="#60a5fa" font-size="9" font-family="Arial" opacity="0.6">180 MHz</text>
+
+  <!-- LCD -->
+  <rect x="320" y="120" width="260" height="380" rx="6" fill="#0a0a15" stroke="#333" stroke-width="1.5" opacity="0.6"/>
+  <text x="450" y="300" text-anchor="middle" fill="#333" font-size="14" font-family="Arial" font-weight="600">2.4" TFT</text>
+  <text x="450" y="320" text-anchor="middle" fill="#333" font-size="10" font-family="Arial">ILI9341</text>
+
+  <!-- LEDs -->
+  <circle cx="300" cy="570" r="8" fill="#22ff66" opacity="0.3"/>
+  <text x="300" y="590" text-anchor="middle" fill="#4ade80" font-size="8" font-family="Arial" opacity="0.6">LD3</text>
+  <circle cx="340" cy="570" r="8" fill="#ff4444" opacity="0.3"/>
+  <text x="340" y="590" text-anchor="middle" fill="#f87171" font-size="8" font-family="Arial" opacity="0.6">LD4</text>
+
+  <!-- Gyro -->
+  <rect x="380" y="550" width="50" height="50" rx="3" fill="#1a1a1a" stroke="#444" stroke-width="0.5" opacity="0.5"/>
+  <text x="405" y="578" text-anchor="middle" fill="#666" font-size="7" font-family="Arial" opacity="0.6">L3GD20</text>
+
+  <!-- Left header indicator -->
+  <rect x="-15" y="70" width="12" height="930" rx="2" fill="#333" opacity="0.4"/>
+  <text x="-9" y="540" text-anchor="middle" fill="#666" font-size="9" font-family="Arial" writing-mode="tb" opacity="0.5">P1 Header</text>
+
+  <!-- Right header indicator -->
+  <rect x="703" y="70" width="12" height="930" rx="2" fill="#333" opacity="0.4"/>
+  <text x="709" y="540" text-anchor="middle" fill="#666" font-size="9" font-family="Arial" writing-mode="tb" opacity="0.5">P2 Header</text>
+
+  <!-- Buttons -->
+  <circle cx="180" cy="950" r="15" fill="#1a1a3a" stroke="#4488ff" stroke-width="1" opacity="0.5"/>
+  <text x="180" y="954" text-anchor="middle" fill="#4488ff" font-size="8" font-family="Arial" opacity="0.6">B1</text>
+  <circle cx="520" cy="950" r="15" fill="#1a1a1a" stroke="#666" stroke-width="1" opacity="0.5"/>
+  <text x="520" y="954" text-anchor="middle" fill="#888" font-size="8" font-family="Arial" opacity="0.6">B2</text>
+
+  <!-- USB Micro (bottom) -->
+  <rect x="280" y="1010" width="140" height="22" rx="3" fill="#444" stroke="#666" stroke-width="1" opacity="0.5"/>
+  <text x="350" y="1026" text-anchor="middle" fill="#888" font-size="8" font-family="Arial">USB Micro (OTG)</text>
+
+  <!-- Connection arrows from project pins to MCU (decorative) -->
+  <!-- PA9/PA10 UART from P1 row 26 -->
+  <line x1="0" y1="868" x2="100" y2="350" stroke="#22c55e" stroke-width="1" stroke-dasharray="4,3" opacity="0.35"/>
+  <!-- PB4 PWM from P1 row 13 -->
+  <line x1="0" y1="426" x2="100" y2="300" stroke="#f97316" stroke-width="1" stroke-dasharray="4,3" opacity="0.35"/>
+  <!-- PG13/PG14 LEDs from P1 row 15 -->
+  <line x1="0" y1="494" x2="280" y2="560" stroke="#eab308" stroke-width="1" stroke-dasharray="4,3" opacity="0.35"/>
+  <!-- PA5/PA7 DIR from P2 rows 11-12 -->
+  <line x1="700" y1="358" x2="260" y2="300" stroke="#ef4444" stroke-width="1" stroke-dasharray="4,3" opacity="0.35"/>
+  <!-- PC4/PC5 ENC from P2 row 13 -->
+  <line x1="700" y1="426" x2="260" y2="320" stroke="#3b82f6" stroke-width="1" stroke-dasharray="4,3" opacity="0.35"/>
+  <!-- PA0 BTN from P2 row 9 -->
+  <line x1="700" y1="290" x2="180" y2="940" stroke="#06b6d4" stroke-width="1" stroke-dasharray="4,3" opacity="0.25"/>
+</g>
+
+<!-- ============================================ -->
+<!-- LEGEND -->
+<!-- ============================================ -->
+<g transform="translate(50, 1250)">
+  <rect x="0" y="0" width="1600" height="270" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+  <text x="800" y="30" text-anchor="middle" class="t" fill="#e6edf3" font-size="16" font-weight="700">COLOR CODE LEGEND</text>
+  <line x1="20" y1="42" x2="1580" y2="42" stroke="#30363d" stroke-width="1"/>
+
+  <!-- Row 1: GPIO Ports -->
+  <text x="30" y="68" class="t" fill="#8b949e" font-size="12" font-weight="600">GPIO PORTS</text>
+
+  <circle cx="40" cy="90" r="7" fill="#c084fc" stroke="#9333ea" stroke-width="1"/>
+  <text x="55" y="94" class="p" fill="#c084fc" font-size="11">Port A</text>
+  <circle cx="160" cy="90" r="7" fill="#2dd4bf" stroke="#0d9488" stroke-width="1"/>
+  <text x="175" y="94" class="p" fill="#2dd4bf" font-size="11">Port B</text>
+  <circle cx="280" cy="90" r="7" fill="#38bdf8" stroke="#0284c7" stroke-width="1"/>
+  <text x="295" y="94" class="p" fill="#38bdf8" font-size="11">Port C</text>
+  <circle cx="400" cy="90" r="7" fill="#fb923c" stroke="#c2410c" stroke-width="1"/>
+  <text x="415" y="94" class="p" fill="#fb923c" font-size="11">Port D</text>
+  <circle cx="520" cy="90" r="7" fill="#86efac" stroke="#16a34a" stroke-width="1"/>
+  <text x="535" y="94" class="p" fill="#86efac" font-size="11">Port E</text>
+  <circle cx="640" cy="90" r="7" fill="#fcd34d" stroke="#d97706" stroke-width="1"/>
+  <text x="655" y="94" class="p" fill="#fcd34d" font-size="11">Port F</text>
+  <circle cx="760" cy="90" r="7" fill="#f9a8d4" stroke="#db2777" stroke-width="1"/>
+  <text x="775" y="94" class="p" fill="#f9a8d4" font-size="11">Port G</text>
+  <circle cx="880" cy="90" r="7" fill="#94a3b8" stroke="#64748b" stroke-width="1"/>
+  <text x="895" y="94" class="p" fill="#94a3b8" font-size="11">Port H</text>
+
+  <!-- Row 2: Special pins -->
+  <text x="1050" y="68" class="t" fill="#8b949e" font-size="12" font-weight="600">POWER / SPECIAL</text>
+
+  <circle cx="1060" cy="90" r="7" fill="#ef4444" stroke="#b91c1c" stroke-width="1"/>
+  <text x="1075" y="94" class="p" fill="#ef4444" font-size="11">5V</text>
+  <circle cx="1140" cy="90" r="7" fill="#f87171" stroke="#dc2626" stroke-width="1"/>
+  <text x="1155" y="94" class="p" fill="#f87171" font-size="11">3V3 / VDD</text>
+  <circle cx="1310" cy="90" r="7" fill="#4b5563" stroke="#374151" stroke-width="1"/>
+  <text x="1325" y="94" class="p" fill="#6b7280" font-size="11">GND</text>
+  <circle cx="1430" cy="90" r="7" fill="#9ca3af" stroke="#6b7280" stroke-width="1"/>
+  <text x="1445" y="94" class="p" fill="#9ca3af" font-size="11">BOOT0/NRST</text>
+
+  <!-- Row 3: Project pins -->
+  <text x="30" y="130" class="t" fill="#8b949e" font-size="12" font-weight="600">PROJECT PINS (Speed-Position Controller)</text>
+  <text x="420" y="130" class="t" fill="#4b5563" font-size="10">White ring + glow = active project pin</text>
+
+  <circle cx="40" cy="155" r="9" fill="#f97316" stroke="#fff" stroke-width="2"/>
+  <text x="58" y="159" class="p" fill="#f97316" font-size="11">PB4 Motor PWM</text>
+  <text x="58" y="172" class="n" font-size="9">TIM3_CH1 AF2, 20kHz</text>
+
+  <circle cx="260" cy="155" r="9" fill="#ef4444" stroke="#fff" stroke-width="2"/>
+  <text x="278" y="159" class="p" fill="#ef4444" font-size="11">PA5/PA7 Direction</text>
+  <text x="278" y="172" class="n" font-size="9">GPIO OUT to IN1/IN2</text>
+
+  <circle cx="510" cy="155" r="9" fill="#3b82f6" stroke="#fff" stroke-width="2"/>
+  <text x="528" y="159" class="p" fill="#3b82f6" font-size="11">PC4/PC5 Encoder</text>
+  <text x="528" y="172" class="n" font-size="9">GPIO IN, pull-up, 700 CPR</text>
+
+  <circle cx="760" cy="155" r="9" fill="#22c55e" stroke="#fff" stroke-width="2"/>
+  <text x="778" y="159" class="p" fill="#22c55e" font-size="11">PA9/PA10 UART</text>
+  <text x="778" y="172" class="n" font-size="9">USART1 AF7, 115200 baud</text>
+
+  <circle cx="1010" cy="155" r="9" fill="#eab308" stroke="#fff" stroke-width="2"/>
+  <text x="1028" y="159" class="p" fill="#eab308" font-size="11">PG13/PG14 LEDs</text>
+  <text x="1028" y="172" class="n" font-size="9">Status (green) / Heartbeat (red)</text>
+
+  <circle cx="1290" cy="155" r="9" fill="#06b6d4" stroke="#fff" stroke-width="2"/>
+  <text x="1308" y="159" class="p" fill="#06b6d4" font-size="11">PA0 User Button</text>
+  <text x="1308" y="172" class="n" font-size="9">Blue button, EXTI0</text>
+
+  <!-- Row 4: Availability -->
+  <line x1="20" y1="192" x2="1580" y2="192" stroke="#30363d" stroke-width="0.5"/>
+  <text x="30" y="212" class="t" fill="#8b949e" font-size="12" font-weight="600">PIN AVAILABILITY</text>
+
+  <circle cx="40" cy="235" r="7" fill="#86efac" stroke="#16a34a" stroke-width="1"/>
+  <text x="55" y="239" class="t" fill="#c9d1d9" font-size="11">Full opacity = Available GPIO</text>
+
+  <circle cx="370" cy="235" r="7" fill="#86efac" stroke="#16a34a" stroke-width="1" opacity="0.45"/>
+  <text x="385" y="239" class="t" fill="#8b949e" font-size="11">Dimmed (50%) = Used by on-board peripheral (LCD, Gyro, Touch, SWD, HSE, USB)</text>
+
+  <circle cx="1100" cy="235" r="9" fill="#22c55e" stroke="#fff" stroke-width="2"/>
+  <text x="1118" y="239" class="t" fill="#c9d1d9" font-size="11">White ring + badge = Project pin (this firmware)</text>
+
+  <text x="800" y="262" text-anchor="middle" class="t" fill="#30363d" font-size="10">Source: UM1670 Rev 3 (DocID025175) — STM32F429I-DISC1 Extension Connector Tables</text>
+</g>
+
+</svg>

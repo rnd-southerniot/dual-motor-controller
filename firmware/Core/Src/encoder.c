@@ -1,0 +1,87 @@
+#include "encoder.h"
+#include "board_config.h"
+
+void Encoder_Init(Encoder *enc)
+{
+    GPIO_InitTypeDef gpio = {0};
+
+    __HAL_RCC_GPIOC_CLK_ENABLE();
+
+    /* Encoder pins: PC4 (Ch A), PC5 (Ch B) with pull-ups */
+    gpio.Pin  = ENCODER_A_PIN | ENCODER_B_PIN;
+    gpio.Mode = GPIO_MODE_INPUT;
+    gpio.Pull = GPIO_PULLUP;
+    HAL_GPIO_Init(ENCODER_GPIO_PORT, &gpio);
+
+    enc->count             = 0;
+    enc->prev_count_sample = 0;
+    enc->prev_raw          = 0;
+    enc->prev_valid        = 0;
+    enc->prev_ms           = 0;
+    enc->speed_cps         = 0.0f;
+    enc->ready             = 1;
+}
+
+void Encoder_Poll(Encoder *enc, uint32_t now_ms)
+{
+    uint8_t curr_a, curr_b, raw;
+    uint8_t prev_a, prev_b;
+    int32_t delta;
+    uint32_t dt_ms;
+    float inst_speed;
+
+    if (!enc->ready) return;
+
+    curr_a = (HAL_GPIO_ReadPin(ENCODER_GPIO_PORT, ENCODER_A_PIN) == GPIO_PIN_SET) ? 1U : 0U;
+    curr_b = (HAL_GPIO_ReadPin(ENCODER_GPIO_PORT, ENCODER_B_PIN) == GPIO_PIN_SET) ? 1U : 0U;
+    raw = (uint8_t)((curr_a << 1U) | curr_b);
+
+    if (!enc->prev_valid) {
+        enc->prev_raw          = raw;
+        enc->prev_ms           = now_ms;
+        enc->prev_count_sample = enc->count;
+        enc->prev_valid        = 1;
+        return;
+    }
+
+    if (raw != enc->prev_raw) {
+        prev_a = (uint8_t)((enc->prev_raw >> 1U) & 0x01U);
+        prev_b = (uint8_t)(enc->prev_raw & 0x01U);
+
+        if ((prev_a == curr_b) && (prev_b != curr_a)) {
+            enc->count++;
+        } else if ((prev_a != curr_b) && (prev_b == curr_a)) {
+            enc->count--;
+        }
+        enc->prev_raw = raw;
+    }
+
+    /* Speed estimation: compute every 20ms for stable readings.
+     * At 500 cps this gives ~10 counts per window, reducing noise. */
+    dt_ms = now_ms - enc->prev_ms;
+    if (dt_ms < 20U) return;
+
+    delta = enc->count - enc->prev_count_sample;
+    inst_speed = ((float)delta * 1000.0f) / (float)dt_ms;
+    enc->speed_cps = (0.70f * enc->speed_cps) + (0.30f * inst_speed);
+
+    enc->prev_count_sample = enc->count;
+    enc->prev_ms = now_ms;
+}
+
+float Encoder_GetSpeedCPS(const Encoder *enc)
+{
+    return enc->speed_cps;
+}
+
+int32_t Encoder_GetCount(const Encoder *enc)
+{
+    return enc->count;
+}
+
+void Encoder_Reset(Encoder *enc)
+{
+    enc->count             = 0;
+    enc->prev_count_sample = 0;
+    enc->speed_cps         = 0.0f;
+}

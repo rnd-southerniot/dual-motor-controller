@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Speed-Position Controller</title>
+
+    <!-- uPlot (vendored) -->
+    <link rel="stylesheet" href="lib/uPlot.min.css">
+    <script src="lib/uPlot.iife.min.js"></script>
+
+    <!-- Dashboard styles -->
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+<div class="app">
+
+    <!-- ============================================================ -->
+    <!-- Header                                                        -->
+    <!-- ============================================================ -->
+    <header class="header">
+        <h1>Speed-Position Controller</h1>
+        <div class="header-right">
+            <span class="recording-badge" id="recording-badge">
+                <span class="rec-dot"></span> REC
+                <span id="rec-samples">0</span>
+            </span>
+            <div class="status-indicator">
+                <span class="status-dot" id="status-dot"></span>
+                <span id="status-text">Disconnected</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- ============================================================ -->
+    <!-- Main content                                                  -->
+    <!-- ============================================================ -->
+    <main class="main">
+
+        <!-- Charts (2x2 grid) -->
+        <section class="chart-grid">
+            <div class="chart-panel">
+                <h2>Speed (<span id="speed-unit-label">counts/s</span>)</h2>
+                <div class="chart-wrap" id="chart-speed"></div>
+            </div>
+            <div class="chart-panel">
+                <h2>Position (<span id="position-unit-label">counts</span>)</h2>
+                <div class="chart-wrap" id="chart-position"></div>
+            </div>
+            <div class="chart-panel">
+                <h2>PWM Output</h2>
+                <div class="chart-wrap" id="chart-pwm"></div>
+            </div>
+            <div class="chart-panel">
+                <h2>Error</h2>
+                <div class="chart-wrap" id="chart-error"></div>
+            </div>
+        </section>
+
+        <!-- Controls row -->
+        <section class="controls-row">
+
+            <!-- Connection -->
+            <div class="panel" id="panel-connection">
+                <h3>Connection</h3>
+                <div class="connection-row">
+                    <div class="form-group">
+                        <label for="port-select">Port</label>
+                        <select id="port-select">
+                            <option value="">-- select --</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="baud-input">Baud</label>
+                        <input type="number" id="baud-input" value="115200" min="9600" step="1">
+                    </div>
+                    <button class="btn btn-primary" id="btn-connect">Connect</button>
+                    <button class="btn btn-danger" id="btn-disconnect" disabled>Disconnect</button>
+                    <button class="btn btn-outline" id="btn-refresh-ports" title="Refresh port list">Refresh</button>
+                </div>
+                <div class="connection-row" style="margin-top:0.75rem">
+                    <button class="btn btn-outline" id="btn-record" disabled>Start Recording</button>
+                    <button class="btn btn-outline" id="btn-stream" disabled>Start Stream</button>
+                </div>
+            </div>
+
+            <!-- Mode / Target -->
+            <div class="panel" id="panel-mode">
+                <h3>Control Mode</h3>
+                <div class="mode-controls">
+                    <div class="mode-row">
+                        <div class="form-group">
+                            <label for="mode-select">Mode</label>
+                            <select id="mode-select">
+                                <option value="speed">Speed</option>
+                                <option value="position">Position</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="target-input">Target</label>
+                            <input type="number" id="target-input" value="0" step="1">
+                        </div>
+                        <div class="form-group">
+                            <label for="unit-select">Unit</label>
+                            <select id="unit-select">
+                                <option value="cps">counts/s</option>
+                                <option value="rpm">RPM</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mode-row">
+                        <button class="btn btn-success" id="btn-start" disabled>Start</button>
+                        <button class="btn btn-danger" id="btn-stop" disabled>Stop</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gains -->
+            <div class="panel" id="panel-gains">
+                <h3>PID Gains (x1000)</h3>
+                <div class="gains-grid">
+                    <div class="form-group">
+                        <label for="gain-kp">Kp</label>
+                        <input type="number" id="gain-kp" value="0" step="1">
+                    </div>
+                    <div class="form-group">
+                        <label for="gain-ki">Ki</label>
+                        <input type="number" id="gain-ki" value="0" step="1">
+                    </div>
+                    <div class="form-group">
+                        <label for="gain-kd">Kd</label>
+                        <input type="number" id="gain-kd" value="0" step="1">
+                    </div>
+                </div>
+                <div class="gains-actions">
+                    <button class="btn btn-primary" id="btn-apply-gains" disabled>Apply</button>
+                    <button class="btn btn-warning" id="btn-autotune" disabled>Autotune</button>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- Log bar -->
+    <footer class="log-bar" id="log-bar">Ready</footer>
+
+</div>
+
+<script src="dashboard.js"></script>
+</body>
+</html>

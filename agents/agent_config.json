@@ -1,0 +1,30 @@
+{
+  "speed_bounds": {
+    "kp": [0.05, 2.0],
+    "ki": [0.10, 8.0],
+    "kd": [0.00, 0.50]
+  },
+  "position_bounds": {
+    "kp": [0.40, 3.0],
+    "ki": [0.00, 1.0],
+    "kd": [0.02, 0.50]
+  },
+  "acceptance": {
+    "speed": {
+      "overshoot_pct": 5,
+      "settling_ms": 500,
+      "ss_error_pct": 1
+    },
+    "position": {
+      "overshoot_pct": 5,
+      "settling_ms": 1000,
+      "ss_error_counts": 5
+    }
+  },
+  "convergence": {
+    "itae_improvement_threshold": 0.02,
+    "consecutive_passes": 3,
+    "max_iterations": 15,
+    "divergence_threshold": 0.5
+  }
+}

@@ -1,0 +1,41 @@
+# Build artifacts
+firmware/build/
+*.o
+*.elf
+*.bin
+*.hex
+*.map
+*.d
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Reports (generated)
+host/reports/*.json
+host/reports/*.csv
+!host/reports/.gitkeep
+
+# Agent workspace (per-session data)
+agents/workspace/*
+!agents/workspace/.gitkeep
+
+# Recordings
+host/dashboard/recordings/
