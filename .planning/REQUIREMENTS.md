@@ -72,34 +72,34 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| HW-01 | — | Pending |
-| HW-02 | — | Pending |
-| HW-03 | — | Pending |
-| HW-04 | — | Pending |
-| IMU-01 | — | Pending |
-| IMU-02 | — | Pending |
-| IMU-03 | — | Pending |
-| IMU-04 | — | Pending |
-| IMU-05 | — | Pending |
-| BAL-01 | — | Pending |
-| BAL-02 | — | Pending |
-| BAL-03 | — | Pending |
-| BAL-04 | — | Pending |
-| BAL-05 | — | Pending |
-| DRV-01 | — | Pending |
-| DRV-02 | — | Pending |
-| DRV-03 | — | Pending |
-| DRV-04 | — | Pending |
-| TOOL-01 | — | Pending |
-| TOOL-02 | — | Pending |
-| TOOL-03 | — | Pending |
-| TOOL-04 | — | Pending |
+| HW-01 | Phase 1 — Hardware Validation | Pending |
+| HW-02 | Phase 1 — Hardware Validation | Pending |
+| HW-03 | Phase 1 — Hardware Validation | Pending |
+| HW-04 | Phase 1 — Hardware Validation | Pending |
+| IMU-01 | Phase 2 — IMU and Angle Estimation | Pending |
+| IMU-02 | Phase 2 — IMU and Angle Estimation | Pending |
+| IMU-03 | Phase 2 — IMU and Angle Estimation | Pending |
+| IMU-04 | Phase 2 — IMU and Angle Estimation | Pending |
+| IMU-05 | Phase 2 — IMU and Angle Estimation | Pending |
+| BAL-01 | Phase 3 — Balance Control Core | Pending |
+| BAL-02 | Phase 3 — Balance Control Core | Pending |
+| BAL-03 | Phase 3 — Balance Control Core | Pending |
+| BAL-04 | Phase 3 — Balance Control Core | Pending |
+| BAL-05 | Phase 3 — Balance Control Core | Pending |
+| DRV-01 | Phase 4 — Drive and Steer | Pending |
+| DRV-02 | Phase 4 — Drive and Steer | Pending |
+| DRV-03 | Phase 4 — Drive and Steer | Pending |
+| DRV-04 | Phase 4 — Drive and Steer | Pending |
+| TOOL-01 | Phase 5 — Tooling and Polish | Pending |
+| TOOL-02 | Phase 5 — Tooling and Polish | Pending |
+| TOOL-03 | Phase 5 — Tooling and Polish | Pending |
+| TOOL-04 | Phase 5 — Tooling and Polish | Pending |
 
 **Coverage:**
 - v1 requirements: 22 total
-- Mapped to phases: 0
-- Unmapped: 22 ⚠️
+- Mapped to phases: 22
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-03-01*
-*Last updated: 2026-03-01 after initial definition*
+*Last updated: 2026-03-01 after roadmap creation — all 22 requirements mapped*
