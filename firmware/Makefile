@@ -16,7 +16,9 @@ C_INCLUDES := \
   -IDrivers/STM32F4xx_HAL_Driver/Inc \
   -IDrivers/STM32F4xx_HAL_Driver/Inc/Legacy \
   -IDrivers/BSP/STM32F429I-Discovery \
-  -IDrivers/BSP/Components/Common
+  -IDrivers/BSP/Components/Common \
+  -IDrivers/BSP/Components/ili9341 \
+  -IDrivers/Utilities/Fonts
 
 # CPU flags (Cortex-M4 with FPU)
 CPU_FLAGS := -mcpu=cortex-m4 -mthumb -mfpu=fpv4-sp-d16 -mfloat-abi=hard
@@ -53,7 +55,9 @@ APP_SRCS := \
   Core/Src/imu_l3gd20.c \
   Core/Src/imu_lsm303.c \
   Core/Src/imu_filter.c \
-  Core/Src/balance_controller.c
+  Core/Src/balance_controller.c \
+  Core/Src/imu_lsm303d.c \
+  Core/Src/lcd_display.c
 
 # HAL driver sources (only what we need)
 HAL_SRCS := \
@@ -72,11 +76,19 @@ HAL_SRCS := \
   Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_tim_ex.c \
   Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_uart.c \
   Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_spi.c \
-  Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_i2c.c
+  Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_i2c.c \
+  Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_ltdc.c \
+  Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_ltdc_ex.c \
+  Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_sdram.c \
+  Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma2d.c \
+  Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_ll_fmc.c
 
 # BSP sources
 BSP_SRCS := \
-  Drivers/BSP/STM32F429I-Discovery/stm32f429i_discovery.c
+  Drivers/BSP/STM32F429I-Discovery/stm32f429i_discovery.c \
+  Drivers/BSP/STM32F429I-Discovery/stm32f429i_discovery_lcd.c \
+  Drivers/BSP/STM32F429I-Discovery/stm32f429i_discovery_sdram.c \
+  Drivers/BSP/Components/ili9341/ili9341.c
 
 SRCS := $(APP_SRCS) $(HAL_SRCS) $(BSP_SRCS)
 OBJS := $(addprefix $(BUILD_DIR)/,$(SRCS:.c=.o))

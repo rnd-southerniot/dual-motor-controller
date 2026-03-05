@@ -31,6 +31,19 @@
 | LED3 | PG13 | GPIO output | - | Status LED (green) |
 | LED4 | PG14 | GPIO output | - | Heartbeat LED (red) |
 | USER Button | PA0 | GPIO/EXTI0 | - | Blue user button |
+| I2C3 SCL | PA8 | I2C3 | AF4 | External IMU (LSM303D) |
+| I2C3 SDA | PC9 | I2C3 | AF4 | External IMU (LSM303D) |
+
+### On-Board Peripherals (SPI5)
+
+| Function | Pin | Peripheral | AF | Notes |
+|----------|-----|-----------|-----|-------|
+| Gyro CS | PC1 | GPIO output | - | I3G4250D chip select |
+| LCD CS | PC2 | GPIO output | - | ILI9341 chip select |
+| SPI5 SCK | PF7 | SPI5 | AF5 | Shared: gyro + LCD |
+| SPI5 MISO | PF8 | SPI5 | AF5 | Shared: gyro + LCD |
+| SPI5 MOSI | PF9 | SPI5 | AF5 | Shared: gyro + LCD |
+| LCD D/CX | PD13 | GPIO output | - | ILI9341 data/command |
 
 ## Wiring Diagram
 

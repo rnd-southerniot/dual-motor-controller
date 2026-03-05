@@ -72,6 +72,25 @@ Methods: `STEP` (default), `RELAY`, `COHENCOON`
 | `STREAM START [period_ms]` | Start telemetry (min 20ms) | `STREAM START 20` |
 | `STREAM STOP` | Stop streaming | `STREAM STOP` |
 
+### Balance Commands
+
+| Command | Description | Example |
+|---------|-------------|---------|
+| `BAL START` | Start balance controller | `BAL START` |
+| `BAL STOP` | Stop balance controller | `BAL STOP` |
+| `BAL STATUS` | Report balance state and tilt | `BAL STATUS` |
+| `BAL TRIM <deg_x100>` | Set tilt setpoint | `BAL TRIM 50` (0.5 deg) |
+| `BAL GAINS <kp> [<ki>] <kd>` | Set balance PID gains (x1000) | `BAL GAINS 200000 0 20000` |
+
+### IMU Commands
+
+| Command | Description | Example |
+|---------|-------------|---------|
+| `IMU READ` | Read tilt angle | `IMU READ` → `IMU,tilt_deg_x100=150` |
+| `IMU RAW` | Raw sensor data (gyro + accel) | `IMU RAW` |
+| `IMU RECAL` | Recalibrate gyro bias (~1s) | `IMU RECAL` |
+| `IMU SCAN` | I2C bus scan | `IMU SCAN` → `I2C_SCAN: 0x3A 0x82` |
+
 ### LED Commands
 
 | Command | Description |
@@ -88,7 +107,7 @@ Methods: `STEP` (default), `RELAY`, `COHENCOON`
 | `OK <echo>` | Command succeeded |
 | `ERR <description>` | Command failed |
 | `PONG` | Ping response |
-| `BOOT dual-motor-controller v0.1.0` | Boot message |
+| `BOOT dual-motor-controller v0.2.0` | Boot message |
 
 ### Telemetry Stream
 
@@ -106,6 +125,19 @@ SYN,<timestamp_ms>,<mode>,<target_x100>,<m1_actual_x100>,<m2_actual_x100>,<error
 - Mode: `IDL`, `SPD`, `POS`, `ATN`, `OPN`
 - motor_id: 1 or 2
 - Rate: configurable, minimum 20ms (50Hz)
+
+Balance telemetry (when balance mode active):
+```
+BAL,<timestamp_ms>,<state>,<tilt_x100>,<setpoint_x100>,<speed0_x100>,<speed1_x100>
+```
+
+- State: `IDL`, `ARM`, `BAL`, `FLN`
+
+IMU data response (`IMU RAW`):
+```
+IMU_RAW,gwho=0xD3,awho=0x00,gx=<x100>,gy=<x100>,gz=<x100>,ax=<x1000>,ay=<x1000>,az=<x1000>,tilt=<x100>
+LSM303D,who=0x49,ax=<x1000>,ay=<x1000>,az=<x1000>
+```
 
 ### Data Responses
 

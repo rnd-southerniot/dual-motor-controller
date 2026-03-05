@@ -8,6 +8,7 @@
 - 12V DC power supply (sufficient for both motors)
 - USB-Serial adapter (FTDI/CH340/CP2102)
 - Jumper wires
+- (Optional) RobotsBD 9DOF IMU module (L3GD20 + LSM303D) for drift-free balance
 
 ## Software Requirements
 
@@ -49,6 +50,13 @@
    - GND → GND
 10. Common ground between MCU, both drivers, supply, both encoders
 
+### External IMU (Optional)
+11. Wire RobotsBD 9DOF module to STM32:
+   - VIN → 3V3
+   - GND → GND
+   - SCL → PA8 (I2C3)
+   - SDA → PC9 (I2C3)
+
 ## Build & Flash
 
 ```bash
@@ -77,11 +85,22 @@ screen /dev/cu.usbmodem1403 115200
 # Type: SYNC SPEED 500 → both motors track 500 cps
 # Type: SYNC STOP
 
-# Full gate verification (all 11 gates)
-python -m host.gate_runner --port /dev/cu.usbmodem1403
+# IMU check
+# Type: IMU READ → shows tilt angle
+# Type: IMU SCAN → shows I2C devices (0x3A = LSM303D)
+
+# Balance mode
+# Type: BAL START → starts balancing
+# Type: BAL STOP → stops
+
+# Full gate verification (all gates)
+python3 -m host.gate_runner --port /dev/cu.usbmodem1403
+
+# Balance test (5 stages)
+python3 -m host.balance_test --port /dev/cu.usbmodem1403
 
 # Web dashboard
-python -m host.dashboard.server --port 8080 --serial-port /dev/cu.usbmodem1403
+python3 -m host.dashboard.server --port 8080 --serial-port /dev/cu.usbmodem1403
 ```
 
 ## Auto-Tune

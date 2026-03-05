@@ -19,6 +19,7 @@ Gates are sequential verification steps that validate hardware, firmware, and so
 | 8 | Dashboard | Start server, WebSocket, receive telemetry | 10+ frames received in 2s |
 | 9 | Sync | Speed sync, position sync, ratio sync | Speed sync < 25 cps, pos sync < 30 counts |
 | 10 | Integration | Full dual-motor composite profile | All segments meet criteria |
+| 11 | IMU | WHO_AM_I, 10s tilt stability | IMU responds, std_dev < 0.5 deg |
 
 ## Usage
 

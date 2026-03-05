@@ -26,7 +26,7 @@ python3 -m host.gate_runner --port /dev/cu.usbmodem1103 --start 2 --end 6  # Ran
 
 Use `python3` (not `python`). Reports saved to `host/reports/`.
 
-Gates 0-1: environment/comms, 2-4: motor/encoder/open-loop, 5-8: speed/position/autotune/dashboard, 9-10: sync/integration.
+Gates 0-1: environment/comms, 2-4: motor/encoder/open-loop, 5-8: speed/position/autotune/dashboard, 9-10: sync/integration, 11: IMU.
 
 ## Auto-Tune Pipeline
 
@@ -41,6 +41,15 @@ python3 agents/run_autotune.py --port /dev/cu.usbmodem1103 --motor all  # Both +
 python3 -m host.dashboard.server --port /dev/cu.usbmodem1103
 ```
 
+## Balance Test
+
+```bash
+python3 -m host.balance_test --port /dev/cu.usbmodem1103              # All 5 stages
+python3 -m host.balance_test --port /dev/cu.usbmodem1103 --stage 3    # Single stage
+```
+
+Stages: 1=forward-only, 2=backward-only, 3=full balance (30s), 4=nudge recovery, 5=fall detection.
+
 ## Architecture
 
 Three layers: **firmware/** (STM32 C), **host/** (Python tools), **agents/** (auto-tuning pipeline).
@@ -49,9 +58,11 @@ Three layers: **firmware/** (STM32 C), **host/** (Python tools), **agents/** (au
 
 All motor hardware parameterized via `MotorConfig` structs. Per-motor global arrays: `g_motor[2]`, `g_encoder[2]`, `g_speed[2]`, `g_position[2]`, `g_safety[2]`.
 
-Control hierarchy: `main.c` orchestrates → `uart_protocol.c` parses commands → dispatches to `motor_driver`, `speed_controller`, `position_controller`, `sync_controller`, or `autotune`. Position control cascades through speed control (PD generates speed setpoint for inner PI loop).
+Control hierarchy: `main.c` orchestrates → `uart_protocol.c` parses commands → dispatches to `motor_driver`, `speed_controller`, `position_controller`, `sync_controller`, `balance_controller`, or `autotune`. Position control cascades through speed control (PD generates speed setpoint for inner PI loop). Balance controller uses IMU tilt to generate speed setpoints for both motors.
 
-Key rates: encoder poll 500Hz, control loop 250Hz, telemetry 50Hz.
+IMU: `imu_l3gd20.c` (on-board gyro via SPI5), `imu_lsm303d.c` (external accelerometer via I2C3), `imu_filter.c` (complementary filter, alpha=0.98 with accel, pure gyro fallback). LCD: `lcd_display.c` (ILI9341 via LTDC+SDRAM, 10Hz update).
+
+Key rates: encoder poll 500Hz, control loop 250Hz, telemetry 50Hz, LCD update 10Hz.
 
 ### Host
 
@@ -59,6 +70,7 @@ Key rates: encoder poll 500Hz, control loop 250Hz, telemetry 50Hz.
 - `protocol.py` — Parses TEL/SYN/MOTORCHECK/PLANT frames into dataclasses
 - `gates/base_gate.py` — Abstract base; gates inherit and implement `run(link, firmware_dir)`
 - `dashboard/server.py` — FastAPI + WebSocket for real-time telemetry visualization
+- `balance_test.py` — 5-stage incremental balance test (forward/backward/full/nudge/fall)
 
 ### Agents
 
@@ -88,3 +100,6 @@ Safety bounds — Speed: kp=[0.05,2.0], ki=[0.10,8.0], kd=[0.00,0.50]. Position:
 | DIR | PA7/PA5 (A/B swapped for forward) | PD5/PD4 (A/B swapped for forward) |
 | Encoder | PC4/PC5 (swapped to match dir) | PB8/PB9 (swapped to match dir) |
 | UART | PA9 TX, PA10 RX (shared USART1) | |
+| Gyro (SPI5) | PC1 (CS), PF7 (SCK), PF8 (MISO), PF9 (MOSI) | I3G4250D on-board |
+| I2C3 | PA8 (SCL), PC9 (SDA) | External LSM303D accel |
+| LCD | SPI5 shared, LTDC, SDRAM | ILI9341 on-board |

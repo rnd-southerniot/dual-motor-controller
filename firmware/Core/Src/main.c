@@ -15,6 +15,8 @@
 #include "imu_l3gd20.h"
 #include "imu_lsm303.h"
 #include "imu_filter.h"
+#include "imu_lsm303d.h"
+#include "lcd_display.h"
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -499,6 +501,14 @@ static void cmd_imu(const char *args)
                    (int)(gx * 100), (int)(gy * 100), (int)(gz * 100),
                    (int)(ax * 1000), (int)(ay * 1000), (int)(az * 1000),
                    (int)(IMU_GetTiltDeg() * 100));
+        /* Also show LSM303D external accel if available */
+        if (IMU_LSM303D_Available()) {
+            float dx, dy, dz;
+            IMU_LSM303D_ReadAccelG(&dx, &dy, &dz);
+            UART_Sendf("LSM303D,who=0x%02X,ax=%d,ay=%d,az=%d\r\n",
+                       IMU_LSM303D_WhoAmI(),
+                       (int)(dx * 1000), (int)(dy * 1000), (int)(dz * 1000));
+        }
     } else if (starts_with(args, "RECAL")) {
         UART_Send("OK IMU RECAL starting (hold still ~1s)...\r\n");
         IMU_Filter_Init();
@@ -701,6 +711,7 @@ int main(void)
     uint32_t last_control_ms   = 0;
     uint32_t last_telemetry_ms = 0;
     uint32_t last_heartbeat_ms = 0;
+    uint32_t last_lcd_ms       = 0;
 
     HAL_Init();
     Board_ClockConfig();
@@ -726,11 +737,19 @@ int main(void)
         UART_Send("ERR IMU GYRO init failed\r\n");
     }
     if (!IMU_LSM303_Init()) {
-        UART_Send("ERR IMU ACCEL init failed\r\n");
+        UART_Send("WARN IMU onboard accel not found (expected)\r\n");
+    }
+    if (IMU_LSM303D_Init()) {
+        UART_Send("OK IMU LSM303D external accel detected\r\n");
+    } else {
+        UART_Send("WARN IMU LSM303D not found, gyro-only mode\r\n");
     }
     IMU_Filter_Init();   /* ~1 second gyro bias calibration */
 
-    UART_Send("BOOT dual-motor-controller v0.1.0\r\n");
+    /* Initialize LCD display */
+    LCD_Display_Init();
+
+    UART_Send("BOOT dual-motor-controller v0.2.0\r\n");
 
     while (1) {
         now = HAL_GetTick();
@@ -808,6 +827,16 @@ int main(void)
             if (g_mode[0] == MODE_BALANCE) {
                 publish_balance_telemetry(now);
             }
+        }
+
+        /* 10 Hz LCD update */
+        if ((now - last_lcd_ms) >= 100U) {
+            last_lcd_ms = now;
+            LCD_Display_Update(
+                IMU_GetTiltDeg(),
+                Balance_GetState(&g_balance),
+                Encoder_GetSpeedCPS(&g_encoder[0]),
+                Encoder_GetSpeedCPS(&g_encoder[1]));
         }
 
         /* 4 Hz heartbeat */

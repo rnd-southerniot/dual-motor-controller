@@ -33,6 +33,11 @@
 │  ┌──┴──────┴──────┴──────┴─────────────────────┴──────┐     │
 │  │   motor_config.c / board_config.c / safety.c        │     │
 │  │   (GPIO, TIM3+TIM4, USART1, per-motor config)      │     │
+│  └────────────────────────┬────────────────────────────┘     │
+│                           │                                  │
+│  ┌────────────────────────┴────────────────────────────┐     │
+│  │   balance_controller / imu_filter / lcd_display     │     │
+│  │   (IMU: L3GD20 gyro + LSM303D accel, ILI9341 LCD)  │     │
 │  └─────────────────────────────────────────────────────┘     │
 └──────────────────────────────────────────────────────────────┘
                  │              │              │              │
@@ -94,6 +99,12 @@ main.c
 │   ├── speed_controller[2]
 │   ├── position_controller[2]
 │   └── encoder[2]
+├── balance_controller
+│   ├── imu_filter
+│   │   ├── imu_l3gd20 (on-board gyro, SPI5)
+│   │   └── imu_lsm303d (external accel, I2C3, optional)
+│   └── speed_controller[2]
+├── lcd_display (ILI9341 via LTDC+SDRAM, 10Hz)
 ├── autotune
 │   ├── motor_driver
 │   └── encoder
@@ -113,5 +124,6 @@ main.c
 | Sync tick | 250 Hz | 4 ms | Cross-coupling PID (when active) |
 | Telemetry (x2) | 50 Hz | 20 ms | Per-motor structured data to host |
 | Sync telemetry | 50 Hz | 20 ms | SYN line (when sync active) |
+| LCD update | 10 Hz | 100 ms | Tilt, state, motor speeds on ILI9341 |
 | Heartbeat | 4 Hz | 250 ms | LED4 toggle |
 | UART poll | Continuous | - | Non-blocking character receive |
