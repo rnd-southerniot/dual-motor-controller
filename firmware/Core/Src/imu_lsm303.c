@@ -62,6 +62,11 @@ uint8_t IMU_LSM303_Init(void)
  * @param  ay  Output: acceleration along Y axis in g.
  * @param  az  Output: acceleration along Z axis in g.
  */
+uint8_t IMU_LSM303_WhoAmI(void)
+{
+    return IOE_Read(LSM303DLHC_ACC_I2C_ADDR, LSM303DLHC_WHO_AM_I_ADDR);
+}
+
 void IMU_LSM303_ReadAccelG(float *ax, float *ay, float *az)
 {
     uint8_t buf[6];

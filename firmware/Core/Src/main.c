@@ -488,8 +488,29 @@ static void cmd_imu(const char *args)
     if (starts_with(args, "READ")) {
         UART_Sendf("IMU,tilt_deg_x100=%d\r\n",
                    (int)(IMU_GetTiltDeg() * 100.0f));
+    } else if (starts_with(args, "RAW")) {
+        float gx, gy, gz, ax, ay, az;
+        uint8_t gwho = IMU_L3GD20_WhoAmI();
+        uint8_t awho = IMU_LSM303_WhoAmI();
+        IMU_L3GD20_ReadDPS(&gx, &gy, &gz);
+        IMU_LSM303_ReadAccelG(&ax, &ay, &az);
+        UART_Sendf("IMU_RAW,gwho=0x%02X,awho=0x%02X,gx=%d,gy=%d,gz=%d,ax=%d,ay=%d,az=%d,tilt=%d\r\n",
+                   gwho, awho,
+                   (int)(gx * 100), (int)(gy * 100), (int)(gz * 100),
+                   (int)(ax * 1000), (int)(ay * 1000), (int)(az * 1000),
+                   (int)(IMU_GetTiltDeg() * 100));
+    } else if (starts_with(args, "SCAN")) {
+        /* I2C bus scan: try all 7-bit addresses */
+        extern I2C_HandleTypeDef I2cHandle;
+        UART_Send("I2C_SCAN:");
+        for (uint16_t addr = 0x02; addr < 0xFE; addr += 2) {
+            if (HAL_I2C_IsDeviceReady(&I2cHandle, addr, 1, 10) == HAL_OK) {
+                UART_Sendf(" 0x%02X", addr);
+            }
+        }
+        UART_Send("\r\n");
     } else {
-        UART_Send("ERR IMU: READ\r\n");
+        UART_Send("ERR IMU: READ|RAW|SCAN\r\n");
     }
 }
 

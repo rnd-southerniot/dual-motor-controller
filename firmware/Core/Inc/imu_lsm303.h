@@ -53,4 +53,10 @@ uint8_t IMU_LSM303_Init(void);
  */
 void IMU_LSM303_ReadAccelG(float *ax, float *ay, float *az);
 
+/**
+ * @brief  Read raw WHO_AM_I register byte (diagnostic helper).
+ * @retval WHO_AM_I value read from device.
+ */
+uint8_t IMU_LSM303_WhoAmI(void);
+
 #endif /* IMU_LSM303_H */
