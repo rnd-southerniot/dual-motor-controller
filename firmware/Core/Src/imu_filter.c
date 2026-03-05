@@ -1,12 +1,22 @@
 #include "imu_filter.h"
 #include "imu_l3gd20.h"
 #include "imu_lsm303d.h"
+#include "imu_lsm303.h"
 #include "stm32f4xx_hal.h"
 #include <math.h>
 
+/* Accel source: 0=none, 1=LSM303D (external), 2=LSM303DLHC (on-board) */
+static uint8_t g_accel_source = 0;
 static float g_tilt_deg  = 0.0f;
 static float g_bias_dps  = 0.0f;
-static uint8_t g_accel_available = 0;
+
+static void read_accel(float *ax, float *ay, float *az)
+{
+    if (g_accel_source == 1)
+        IMU_LSM303D_ReadAccelG(ax, ay, az);
+    else
+        IMU_LSM303_ReadAccelG(ax, ay, az);
+}
 
 void IMU_Filter_Init(void)
 {
@@ -21,16 +31,20 @@ void IMU_Filter_Init(void)
     }
     g_bias_dps = sum / (float)IMU_BIAS_SAMPLES;
 
-    /* Check if external LSM303D accelerometer is available */
-    g_accel_available = IMU_LSM303D_Available();
+    /* Determine accel source: prefer external LSM303D, fall back to on-board LSM303DLHC */
+    if (IMU_LSM303D_Available()) {
+        g_accel_source = 1;
+    } else if (IMU_LSM303_WhoAmI() == 0x33U) {
+        g_accel_source = 2;
+    } else {
+        g_accel_source = 0;
+    }
 
-    if (g_accel_available) {
-        /* Seed tilt from accelerometer */
+    if (g_accel_source) {
         float ax, ay, az;
-        IMU_LSM303D_ReadAccelG(&ax, &ay, &az);
+        read_accel(&ax, &ay, &az);
         g_tilt_deg = atan2f(ay, az) * RAD_TO_DEG;
     } else {
-        /* No accelerometer — must be held upright at boot */
         g_tilt_deg = 0.0f;
     }
 }
@@ -42,16 +56,14 @@ void IMU_Filter_Update(float dt)
     IMU_L3GD20_ReadDPS(&gx, &gy, &gz);
     gz -= g_bias_dps;
 
-    if (g_accel_available) {
-        /* Complementary filter: fuse gyro + accelerometer */
+    if (g_accel_source) {
         float ax, ay, az;
-        IMU_LSM303D_ReadAccelG(&ax, &ay, &az);
+        read_accel(&ax, &ay, &az);
         float accel_angle = atan2f(ay, az) * RAD_TO_DEG;
 
         g_tilt_deg = IMU_FILTER_ALPHA * (g_tilt_deg + gz * dt)
                    + (1.0f - IMU_FILTER_ALPHA) * accel_angle;
     } else {
-        /* Pure gyro integration fallback */
         g_tilt_deg += gz * dt;
     }
 }

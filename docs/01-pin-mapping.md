@@ -31,8 +31,8 @@
 | LED3 | PG13 | GPIO output | - | Status LED (green) |
 | LED4 | PG14 | GPIO output | - | Heartbeat LED (red) |
 | USER Button | PA0 | GPIO/EXTI0 | - | Blue user button |
-| I2C3 SCL | PA8 | I2C3 | AF4 | External IMU (LSM303D) |
-| I2C3 SDA | PC9 | I2C3 | AF4 | External IMU (LSM303D) |
+| I2C3 SCL | PA8 | I2C3 | AF4 | External IMU (LSM303D) — P1 header pin 43 |
+| I2C3 SDA | PC9 | I2C3 | AF4 | External IMU (LSM303D) — P2 header pin 2 |
 
 ### On-Board Peripherals (SPI5)
 

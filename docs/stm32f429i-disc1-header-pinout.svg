@@ -256,13 +256,15 @@
 <rect x="327" y="990" width="56" height="16" rx="4" fill="#22c55e" fill-opacity="0.2" stroke="#22c55e" stroke-width="1"/>
 <text x="355" y="1002" text-anchor="middle" class="badge" fill="#22c55e">UART TX</text>
 
-<!-- P1 Row 27: PA8 (board:touch) / PC9 (board:touch) -->
-<circle cx="165" cy="1032" r="7" fill="#c084fc" stroke="#9333ea" stroke-width="1" opacity="0.45"/>
-<text x="148" y="1036" text-anchor="end" class="p" fill="#c084fc" font-size="11" opacity="0.5">PA8</text>
+<!-- P1 Row 27: PA8 (I2C3 SCL) / PC9 (I2C3 SDA) — shared with touch, used for ext LSM303D -->
+<circle cx="165" cy="1032" r="9" fill="#c084fc" stroke="#fff" stroke-width="2" filter="url(#glow)"/>
+<text x="148" y="1036" text-anchor="end" class="p" fill="#c084fc" font-size="11">PA8</text>
 <text x="68" y="1036" text-anchor="end" class="n" font-size="9">53</text>
-<circle cx="226" cy="1032" r="7" fill="#38bdf8" stroke="#0284c7" stroke-width="1" opacity="0.45"/>
-<text x="243" y="1036" class="p" fill="#38bdf8" font-size="11" opacity="0.5">PC9</text>
+<text x="33" y="1036" text-anchor="middle" class="badge" fill="#a855f7">I2C3 SCL</text>
+<circle cx="226" cy="1032" r="9" fill="#38bdf8" stroke="#fff" stroke-width="2" filter="url(#glow)"/>
+<text x="243" y="1036" class="p" fill="#38bdf8" font-size="11">PC9</text>
 <text x="318" y="1036" class="n" font-size="9">54</text>
+<text x="357" y="1036" text-anchor="middle" class="badge" fill="#a855f7">I2C3 SDA</text>
 
 <!-- P1 Row 28: PC8 / PC7 (board:LCD) -->
 <circle cx="165" cy="1066" r="7" fill="#38bdf8" stroke="#0284c7" stroke-width="1"/>
@@ -608,9 +610,10 @@
   <circle cx="340" cy="570" r="8" fill="#ff4444" opacity="0.3"/>
   <text x="340" y="590" text-anchor="middle" fill="#f87171" font-size="8" font-family="Arial" opacity="0.6">LD4</text>
 
-  <!-- Gyro -->
+  <!-- Gyro (actually I3G4250D on this board revision) -->
   <rect x="380" y="550" width="50" height="50" rx="3" fill="#1a1a1a" stroke="#444" stroke-width="0.5" opacity="0.5"/>
-  <text x="405" y="578" text-anchor="middle" fill="#666" font-size="7" font-family="Arial" opacity="0.6">L3GD20</text>
+  <text x="405" y="575" text-anchor="middle" fill="#666" font-size="7" font-family="Arial" opacity="0.6">I3G4250D</text>
+  <text x="405" y="586" text-anchor="middle" fill="#666" font-size="6" font-family="Arial" opacity="0.4">Gyro (SPI5)</text>
 
   <!-- Left header indicator -->
   <rect x="-15" y="70" width="12" height="930" rx="2" fill="#333" opacity="0.4"/>
@@ -643,6 +646,8 @@
   <line x1="700" y1="426" x2="260" y2="320" stroke="#3b82f6" stroke-width="1" stroke-dasharray="4,3" opacity="0.35"/>
   <!-- PA0 BTN from P2 row 9 -->
   <line x1="700" y1="290" x2="180" y2="940" stroke="#06b6d4" stroke-width="1" stroke-dasharray="4,3" opacity="0.25"/>
+  <!-- PA8/PC9 I2C3 from P1 row 27 -->
+  <line x1="0" y1="900" x2="100" y2="340" stroke="#a855f7" stroke-width="1" stroke-dasharray="4,3" opacity="0.35"/>
 </g>
 
 <!-- ============================================ -->
@@ -717,19 +722,26 @@
   <text x="528" y="237" class="n" font-size="9">GPIO IN, pull-up, 700 CPR</text>
 
   <!-- Row 5: Shared pins -->
-  <text x="760" y="195" class="t" fill="#8b949e" font-size="12" font-weight="600">SHARED</text>
+  <text x="760" y="130" class="t" fill="#8b949e" font-size="12" font-weight="600">SHARED</text>
 
-  <circle cx="760" cy="220" r="9" fill="#22c55e" stroke="#fff" stroke-width="2"/>
-  <text x="778" y="224" class="p" fill="#22c55e" font-size="11">PA9/PA10 UART</text>
-  <text x="778" y="237" class="n" font-size="9">USART1 AF7, 115200 baud</text>
+  <circle cx="760" cy="155" r="9" fill="#22c55e" stroke="#fff" stroke-width="2"/>
+  <text x="778" y="159" class="p" fill="#22c55e" font-size="11">PA9/PA10 UART</text>
+  <text x="778" y="172" class="n" font-size="9">USART1 AF7, 115200 baud</text>
 
-  <circle cx="1010" cy="220" r="9" fill="#eab308" stroke="#fff" stroke-width="2"/>
-  <text x="1028" y="224" class="p" fill="#eab308" font-size="11">PG13/PG14 LEDs</text>
+  <circle cx="1010" cy="155" r="9" fill="#eab308" stroke="#fff" stroke-width="2"/>
+  <text x="1028" y="159" class="p" fill="#eab308" font-size="11">PG13/PG14 LEDs</text>
   <text x="1028" y="172" class="n" font-size="9">Status (green) / Heartbeat (red)</text>
 
   <circle cx="1290" cy="155" r="9" fill="#06b6d4" stroke="#fff" stroke-width="2"/>
   <text x="1308" y="159" class="p" fill="#06b6d4" font-size="11">PA0 User Button</text>
   <text x="1308" y="172" class="n" font-size="9">Blue button, EXTI0</text>
+
+  <!-- Row 6: I2C3 / External IMU -->
+  <text x="760" y="195" class="t" fill="#8b949e" font-size="12" font-weight="600">EXTERNAL IMU (I2C3)</text>
+
+  <circle cx="760" cy="220" r="9" fill="#a855f7" stroke="#fff" stroke-width="2"/>
+  <text x="778" y="224" class="p" fill="#a855f7" font-size="11">PA8/PC9 I2C3</text>
+  <text x="778" y="237" class="n" font-size="9">SCL/SDA, 400kHz, ext LSM303D accel</text>
 
   <!-- Row 4: Availability -->
   <line x1="20" y1="192" x2="1580" y2="192" stroke="#30363d" stroke-width="0.5"/>
