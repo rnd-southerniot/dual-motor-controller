@@ -45,9 +45,11 @@
 #define MOTOR2_DIR_B_PIN        GPIO_PIN_5
 
 /* ---- Motor 1 encoder (PC4=ChA, PC5=ChB) ---- */
+/* NOTE: A and B are swapped to correct encoder direction after hardware rewire (2026-03-05).
+ * Physical Ch-A wire is on PC5 and physical Ch-B wire is on PC4 after the change. */
 #define MOTOR1_ENC_GPIO_PORT    GPIOC
-#define MOTOR1_ENC_A_PIN        GPIO_PIN_4
-#define MOTOR1_ENC_B_PIN        GPIO_PIN_5
+#define MOTOR1_ENC_A_PIN        GPIO_PIN_5
+#define MOTOR1_ENC_B_PIN        GPIO_PIN_4
 
 /* ---- Motor 2 encoder (PB9=ChA, PB8=ChB) ---- */
 #define MOTOR2_ENC_GPIO_PORT    GPIOB
