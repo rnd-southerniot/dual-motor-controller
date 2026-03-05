@@ -78,9 +78,10 @@ Methods: `STEP` (default), `RELAY`, `COHENCOON`
 |---------|-------------|---------|
 | `BAL START` | Start balance controller | `BAL START` |
 | `BAL STOP` | Stop balance controller | `BAL STOP` |
-| `BAL STATUS` | Report balance state and tilt | `BAL STATUS` |
-| `BAL TRIM <deg_x100>` | Set tilt setpoint | `BAL TRIM 50` (0.5 deg) |
-| `BAL GAINS <kp> [<ki>] <kd>` | Set balance PID gains (x1000) | `BAL GAINS 200000 0 20000` |
+| `BAL STATUS` | Report balance state, tilt, velocity setpoint | `BAL STATUS` |
+| `BAL TRIM <deg_x100>` | Set manual tilt offset | `BAL TRIM 50` (0.5 deg) |
+| `BAL GAINS <kp> [<ki>] <kd>` | Set balance PID gains (x1000) | `BAL GAINS 350000 50000 15000` |
+| `BAL VEL <kp_x1000> [<ki_x1000>]` | Set velocity loop gains (x1000) | `BAL VEL 5 2` (Kp=0.005, Ki=0.002) |
 
 ### IMU Commands
 
@@ -128,10 +129,13 @@ SYN,<timestamp_ms>,<mode>,<target_x100>,<m1_actual_x100>,<m2_actual_x100>,<error
 
 Balance telemetry (when balance mode active):
 ```
-BAL,<timestamp_ms>,<state>,<tilt_x100>,<setpoint_x100>,<speed0_x100>,<speed1_x100>
+BAL,<timestamp_ms>,<state>,<tilt_x100>,<rate_x100>,<setpoint_x100>,<speed_cmd_x100>,<speed0_x100>,<speed1_x100>,<pwm0>,<pwm1>
 ```
 
 - State: `IDL`, `ARM`, `BAL`, `FLN`
+- rate_x100: gyro rate (deg/s x100) — D-term input
+- speed_cmd_x100: balance PID output (CPS x100) — before split to motors
+- pwm0, pwm1: actual PWM permille (-1000..+1000)
 
 IMU data response (`IMU RAW`):
 ```

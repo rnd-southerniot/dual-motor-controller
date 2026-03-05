@@ -22,17 +22,17 @@
 
 ### Balance Control
 
-- [ ] **BAL-01**: Balance PID controller outputs speed setpoint from tilt angle error
-- [ ] **BAL-02**: Fall detection cuts motors when tilt exceeds ±35° from setpoint
-- [ ] **BAL-03**: Balance state machine: IDLE → CALIBRATING → BALANCING → FALLEN
-- [ ] **BAL-04**: Balance setpoint adjustable via UART command
+- [x] **BAL-01**: Balance PID controller outputs speed setpoint from tilt angle error
+- [x] **BAL-02**: Fall detection cuts motors when tilt exceeds ±35° from setpoint
+- [x] **BAL-03**: Balance state machine: IDLE → ARMING → BALANCING → FALLEN
+- [x] **BAL-04**: Balance setpoint adjustable via UART command (BAL TRIM, BAL VEL)
 - [ ] **BAL-05**: Robot stands upright for 30+ seconds without falling
 
 ### Driving
 
 - [ ] **DRV-01**: Forward/backward driving via tilt setpoint offset while balanced
 - [ ] **DRV-02**: Turning via differential speed between motors while balanced
-- [ ] **DRV-03**: Velocity drift correction outer loop prevents positional drift
+- [x] **DRV-03**: Velocity drift correction outer loop prevents positional drift (implemented as velocity loop in controller redesign)
 - [ ] **DRV-04**: UART commands: BALANCE DRIVE, BALANCE TURN, BALANCE STOP
 
 ### Tooling
@@ -81,14 +81,14 @@
 | IMU-03 | Phase 2 — IMU and Angle Estimation | Complete |
 | IMU-04 | Phase 2 — IMU and Angle Estimation | Complete |
 | IMU-05 | Phase 2 — IMU and Angle Estimation | Complete |
-| BAL-01 | Phase 3 — Balance Control Core | Pending |
-| BAL-02 | Phase 3 — Balance Control Core | Pending |
-| BAL-03 | Phase 3 — Balance Control Core | Pending |
-| BAL-04 | Phase 3 — Balance Control Core | Pending |
-| BAL-05 | Phase 3 — Balance Control Core | Pending |
+| BAL-01 | Phase 3 — Balance Control Core | Complete |
+| BAL-02 | Phase 3 — Balance Control Core | Complete |
+| BAL-03 | Phase 3 — Balance Control Core | Complete |
+| BAL-04 | Phase 3 — Balance Control Core | Complete |
+| BAL-05 | Phase 3 — Balance Control Core | Pending (validation) |
 | DRV-01 | Phase 4 — Drive and Steer | Pending |
 | DRV-02 | Phase 4 — Drive and Steer | Pending |
-| DRV-03 | Phase 4 — Drive and Steer | Pending |
+| DRV-03 | Phase 4 — Drive and Steer | Complete (velocity loop) |
 | DRV-04 | Phase 4 — Drive and Steer | Pending |
 | TOOL-01 | Phase 5 — Tooling and Polish | Pending |
 | TOOL-02 | Phase 5 — Tooling and Polish | Pending |
@@ -102,4 +102,4 @@
 
 ---
 *Requirements defined: 2026-03-01*
-*Last updated: 2026-03-01 after Phase 2 complete — IMU-01 through IMU-05 verified*
+*Last updated: 2026-03-06 — BAL-01..04 complete (controller implemented + redesigned), DRV-03 complete (velocity loop), BAL-05 pending validation*

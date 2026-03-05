@@ -8,6 +8,7 @@
 /* Accel source: 0=none, 1=LSM303D (external), 2=LSM303DLHC (on-board) */
 static uint8_t g_accel_source = 0;
 static float g_tilt_deg  = 0.0f;
+static float g_rate_dps  = 0.0f;
 static float g_bias_dps  = 0.0f;
 
 static void read_accel(float *ax, float *ay, float *az)
@@ -40,13 +41,9 @@ void IMU_Filter_Init(void)
         g_accel_source = 0;
     }
 
-    if (g_accel_source) {
-        float ax, ay, az;
-        read_accel(&ax, &ay, &az);
-        g_tilt_deg = atan2f(ay, az) * RAD_TO_DEG;
-    } else {
-        g_tilt_deg = 0.0f;
-    }
+    /* Always seed at 0 — robot must be held upright at boot/recal.
+     * Accel seed would give the physical board tilt, not the balance point. */
+    g_tilt_deg = 0.0f;
 }
 
 void IMU_Filter_Update(float dt)
@@ -55,6 +52,7 @@ void IMU_Filter_Update(float dt)
 
     IMU_L3GD20_ReadDPS(&gx, &gy, &gz);
     gz -= g_bias_dps;
+    g_rate_dps = gz;
 
     if (g_accel_source) {
         float ax, ay, az;
@@ -71,4 +69,9 @@ void IMU_Filter_Update(float dt)
 float IMU_GetTiltDeg(void)
 {
     return g_tilt_deg;
+}
+
+float IMU_GetRateDPS(void)
+{
+    return g_rate_dps;
 }

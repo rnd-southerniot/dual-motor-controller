@@ -25,14 +25,14 @@ The robot must stand upright on two wheels without falling over — everything e
 
 ### Active
 
-- [ ] Motor 2 hardware verification (rewired pins, encoder test)
-- [ ] IMU sensor integration (L3GD20 gyro + LSM303DLHC accel/mag)
-- [ ] Complementary or Kalman filter for tilt angle estimation
-- [ ] Balance PID control loop (tilt angle → motor output)
-- [ ] Balance tuning and stabilization
+- [x] Motor 2 hardware verification (rewired pins, encoder test)
+- [x] IMU sensor integration (I3G4250D gyro, LSM303D external accel optional)
+- [x] Complementary filter for tilt angle estimation (gyro-only mode works)
+- [x] Balance PID control loop (3-loop cascade: velocity → tilt → speed)
+- [ ] Balance tuning and stabilization (controller redesigned, awaiting hardware test)
 - [ ] Directional driving while balanced (forward/back/turn)
 - [ ] Remote control interface (serial commands for drive/steer)
-- [ ] Chassis design and assembly
+- [x] Chassis design and assembly
 
 ### Out of Scope
 
@@ -63,10 +63,11 @@ The robot must stand upright on two wheels without falling over — everything e
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
-| Use on-board IMU (L3GD20 + LSM303DLHC) first | Already on the Discovery board, no extra wiring needed | — Pending |
-| STM32 handles balance loop directly | Real-time requirement, RPi adds latency | — Pending |
-| Serial remote control for v1 | Simplest path, existing UART infrastructure | — Pending |
-| Balance first, then drive | Must prove stability before adding locomotion | — Pending |
+| Use on-board IMU (I3G4250D gyro) | Already on Discovery board; LSM303DLHC not responding, external LSM303D optional | Gyro-only mode works (~0.04 deg/s drift) |
+| 3-loop cascade controller | Velocity (50Hz) → balance (250Hz) → speed PID (250Hz). Deadband removal + slew limiter + velocity loop address all observed failure modes | Implemented, awaiting test |
+| STM32 handles balance loop directly | Real-time requirement, RPi adds latency | Working — 250Hz control loop |
+| Serial remote control for v1 | Simplest path, existing UART infrastructure | BAL commands implemented |
+| Balance first, then drive | Must prove stability before adding locomotion | In progress — Phase 3 |
 
 ---
-*Last updated: 2026-03-01 after initialization*
+*Last updated: 2026-03-06 after controller redesign*

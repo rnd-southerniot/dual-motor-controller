@@ -58,11 +58,11 @@ Three layers: **firmware/** (STM32 C), **host/** (Python tools), **agents/** (au
 
 All motor hardware parameterized via `MotorConfig` structs. Per-motor global arrays: `g_motor[2]`, `g_encoder[2]`, `g_speed[2]`, `g_position[2]`, `g_safety[2]`.
 
-Control hierarchy: `main.c` orchestrates → `uart_protocol.c` parses commands → dispatches to `motor_driver`, `speed_controller`, `position_controller`, `sync_controller`, `balance_controller`, or `autotune`. Position control cascades through speed control (PD generates speed setpoint for inner PI loop). Balance controller uses IMU tilt to generate speed setpoints for both motors.
+Control hierarchy: `main.c` orchestrates → `uart_protocol.c` parses commands → dispatches to `motor_driver`, `speed_controller`, `position_controller`, `sync_controller`, `balance_controller`, or `autotune`. Position control cascades through speed control (PD generates speed setpoint for inner PI loop). Balance controller is a 3-loop cascade: velocity PI (50Hz, station-keeping) → balance PID (250Hz, tilt→speed) → speed PID (250Hz, speed→PWM). Includes slew-rate limiter and danger-zone Kp boost.
 
 IMU: `imu_l3gd20.c` (on-board gyro via SPI5), `imu_lsm303d.c` (external accelerometer via I2C3), `imu_filter.c` (complementary filter, alpha=0.98 with accel, pure gyro fallback). LCD: `lcd_display.c` (ILI9341 via LTDC+SDRAM, 10Hz update).
 
-Key rates: encoder poll 500Hz, control loop 250Hz, telemetry 50Hz, LCD update 10Hz.
+Key rates: encoder poll 1kHz, control loop 250Hz, velocity loop 50Hz, telemetry 50Hz, LCD update 10Hz.
 
 ### Host
 
@@ -89,6 +89,11 @@ Telemetry values scaled x100 (divide by 100 for real value). Modes: IDL, SPD, PO
 | Speed | 0.50 | 1.75 | 0.00 |
 | Position | 1.45 | 0.00 | 0.12 |
 | Sync | 0.30 | 0.10 | 0.02 |
+| Balance | 350 (CPS/deg) | 50 (CPS/deg·s) | 15 (CPS/deg/s gyro rate) |
+| Balance Speed | 0.80 | 5.00 | 0.00 |
+| Velocity Loop | 0.005 (deg/CPS) | 0.002 (deg/CPS·s) | — |
+
+Balance architecture: 3-loop cascade — velocity (50Hz) → balance PID (250Hz) → speed PID (250Hz). Slew limiter: 15000 CPS/s. Danger zone at 25° (Kp×1.5). Fall threshold: 35°. See `docs/04-controller-design.md`.
 
 Safety bounds — Speed: kp=[0.05,2.0], ki=[0.10,8.0], kd=[0.00,0.50]. Position: kp=[0.40,3.0], ki=[0.00,1.0], kd=[0.02,0.50].
 

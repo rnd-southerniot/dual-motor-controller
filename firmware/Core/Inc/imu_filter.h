@@ -15,7 +15,7 @@
 /** Gyro trust factor (1 - accel trust factor). Higher = trust gyro more.
  *  Used when external accelerometer (LSM303D) is available.
  *  Falls back to 1.0 (pure gyro) if no accelerometer detected. */
-#define IMU_FILTER_ALPHA  0.98f
+#define IMU_FILTER_ALPHA  0.96f
 
 /** Number of gyro samples used for bias calibration at boot (~1 second). */
 #define IMU_BIAS_SAMPLES  200
@@ -50,5 +50,11 @@ void IMU_Filter_Update(float dt);
  * @retval Tilt angle in degrees.
  */
 float IMU_GetTiltDeg(void);
+
+/**
+ * @brief  Return the current gyro tilt rate (bias-corrected) in deg/s.
+ * @retval Angular rate around the tilt axis in degrees per second.
+ */
+float IMU_GetRateDPS(void);
 
 #endif /* IMU_FILTER_H */

@@ -67,7 +67,7 @@ void Encoder_Poll(Encoder *enc, uint32_t now_ms)
 
     delta = enc->count - enc->prev_count_sample;
     inst_speed = ((float)delta * 1000.0f) / (float)dt_ms;
-    enc->speed_cps = (0.70f * enc->speed_cps) + (0.30f * inst_speed);
+    enc->speed_cps = (0.50f * enc->speed_cps) + (0.50f * inst_speed);
 
     enc->prev_count_sample = enc->count;
     enc->prev_ms = now_ms;

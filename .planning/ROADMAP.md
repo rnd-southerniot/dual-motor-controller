@@ -82,12 +82,13 @@ Plans:
   4. Velocity drift correction prevents the robot from continuously accelerating away when DRIVE command is held
 **Plans**: TBD
 
+**Note**: DRV-03 (velocity drift correction) is already partially implemented — the velocity outer loop from the controller redesign (docs/04-controller-design.md) provides station-keeping. Phase 4 extends it to accept non-zero velocity targets for driving.
+
 Plans:
-- [ ] 04-01: Implement tilt setpoint offset for forward/backward — BAL DRIVE applies signed offset to balance trim
-- [ ] 04-02: Implement differential CPS steering — BAL TURN applies signed CPS delta between Motor 1 and Motor 2
-- [ ] 04-03: Implement velocity drift correction outer loop — slow P-only encoder loop adjusting trim, clamped to ±5 degree offset, 10-20 Hz update
-- [ ] 04-04: Add BAL DRIVE, BAL TURN, BAL STOP commands to uart_protocol.c
-- [ ] 04-05: Write host/remote_control.py — keyboard-driven serial remote control script for drive/steer
+- [ ] 04-01: Implement BAL DRIVE — set velocity loop target (non-zero) for forward/backward
+- [ ] 04-02: Implement BAL TURN — differential speed offset between motors for yaw control
+- [ ] 04-03: Add yaw rate feedback from gyro lateral axis for closed-loop turning
+- [ ] 04-04: Write host/remote_control.py — keyboard-driven serial remote control script for drive/steer
 
 ### Phase 5: Tooling and Polish
 **Goal**: The balance system has full diagnostic visibility through gate tests, telemetry, and dashboard
@@ -115,10 +116,10 @@ Phases execute strictly in order: 1 → 2 → 3 → 4 → 5. No phase can begin 
 |-------|----------------|--------|-----------|
 | 1. Hardware Validation | 3/4 | In progress (01-04 deferred) | - |
 | 2. IMU and Angle Estimation | 3/3 | Complete | 2026-03-01 |
-| 3. Balance Control Core | 0/4 | Not started | - |
-| 4. Drive and Steer | 0/5 | Not started | - |
+| 3. Balance Control Core | 3/4 | In progress (03-04 validation pending) | - |
+| 4. Drive and Steer | 0/4 | Not started | - |
 | 5. Tooling and Polish | 0/4 | Not started | - |
 
 ---
 *Roadmap created: 2026-03-01*
-*Last updated: 2026-03-01 after Phase 3 planning complete*
+*Last updated: 2026-03-06 — Phase 3 plans 03-01..03-03 complete, controller redesigned (docs/04-controller-design.md), 03-04 validation pending*

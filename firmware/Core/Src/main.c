@@ -120,6 +120,7 @@ static void cmd_help(void)
               "  SYNC STOP | SYNC STATUS\r\n"
               "  BAL START | BAL STOP | BAL STATUS\r\n"
               "  BAL TRIM <deg_x100> | BAL GAINS <kp_x1000> [<ki_x1000>] <kd_x1000>\r\n"
+              "  BAL VEL <kp_x1000> [<ki_x1000>]\r\n"
               "  STREAM START [<period_ms>] | STREAM STOP\r\n"
               "  IMU READ\r\n"
               "  LED3 ON | LED3 OFF\r\n"
@@ -538,13 +539,17 @@ static void publish_balance_telemetry(uint32_t now)
     if (st == BAL_BALANCING) state_str = "BAL";
     if (st == BAL_FALLEN)    state_str = "FLN";
 
-    UART_Sendf("BAL,%lu,%s,%d,%d,%d,%d\r\n",
+    UART_Sendf("BAL,%lu,%s,%d,%d,%d,%d,%d,%d,%d,%d\r\n",
                (unsigned long)now,
                state_str,
                (int)(IMU_GetTiltDeg() * 100.0f),
+               (int)(IMU_GetRateDPS() * 100.0f),
                (int)(Balance_GetSetpoint(&g_balance) * 100.0f),
+               (int)(Balance_GetSpeedCmd(&g_balance) * 100.0f),
                (int)(Encoder_GetSpeedCPS(&g_encoder[0]) * 100.0f),
-               (int)(Encoder_GetSpeedCPS(&g_encoder[1]) * 100.0f));
+               (int)(Encoder_GetSpeedCPS(&g_encoder[1]) * 100.0f),
+               (int)Motor_GetPWM(&g_motor[0]),
+               (int)Motor_GetPWM(&g_motor[1]));
 }
 
 /* ---- BAL command handler ---- */
@@ -599,18 +604,33 @@ static void cmd_bal(const char *args)
                          (float)kd_x1000 / 1000.0f);
         UART_Sendf("OK BAL GAINS kp=%d ki=%d kd=%d\r\n", kp_x1000, ki_x1000, kd_x1000);
 
+    } else if (starts_with(args, "VEL")) {
+        int kp_x1000, ki_x1000 = 0;
+        args = next_token(args);
+        if (!parse_int(args, &kp_x1000)) {
+            UART_Send("ERR BAL VEL requires <kp_x1000> [<ki_x1000>]\r\n");
+            return;
+        }
+        args = next_token(args);
+        parse_int(args, &ki_x1000);
+        Balance_SetVelocityGains(&g_balance,
+                                 (float)kp_x1000 / 1000.0f,
+                                 (float)ki_x1000 / 1000.0f);
+        UART_Sendf("OK BAL VEL kp=%d ki=%d\r\n", kp_x1000, ki_x1000);
+
     } else if (starts_with(args, "STATUS")) {
         const char *state_str = "IDLE";
         BalanceState st = Balance_GetState(&g_balance);
         if (st == BAL_ARMING)    state_str = "ARMING";
         if (st == BAL_BALANCING) state_str = "BALANCING";
         if (st == BAL_FALLEN)    state_str = "FALLEN";
-        UART_Sendf("BAL_STATUS,state=%s,tilt_x100=%d,setpoint_x100=%d\r\n",
+        UART_Sendf("BAL_STATUS,state=%s,tilt_x100=%d,setpoint_x100=%d,vel_x100=%d\r\n",
                    state_str,
                    (int)(IMU_GetTiltDeg() * 100.0f),
-                   (int)(Balance_GetSetpoint(&g_balance) * 100.0f));
+                   (int)(Balance_GetSetpoint(&g_balance) * 100.0f),
+                   (int)(Balance_GetVelocitySetpoint(&g_balance) * 100.0f));
     } else {
-        UART_Send("ERR BAL: START|STOP|TRIM|GAINS|STATUS\r\n");
+        UART_Send("ERR BAL: START|STOP|TRIM|GAINS|VEL|STATUS\r\n");
     }
 }
 
@@ -687,11 +707,11 @@ static void publish_motor_telemetry(int m, uint32_t now)
             frame.error  = 0.0f;
             break;
         case MODE_BALANCE:
-            /* In balance mode the inner speed loop is active; report as speed telemetry */
-            frame.mode   = TMODE_SPEED;
-            frame.target = Speed_GetTarget(&g_speed[m]);
+            /* Balance drives PWM directly; report PWM as target for telemetry */
+            frame.mode   = TMODE_OPEN_LOOP;
+            frame.target = (float)frame.pwm;
             frame.actual = frame.speed_cps;
-            frame.error  = frame.target - frame.actual;
+            frame.error  = 0.0f;
             break;
         default:
             frame.mode   = TMODE_IDLE;
@@ -710,6 +730,7 @@ int main(void)
     uint32_t now;
     uint32_t last_control_ms   = 0;
     uint32_t last_telemetry_ms = 0;
+    uint32_t last_velocity_ms  = 0;
     uint32_t last_heartbeat_ms = 0;
     uint32_t last_lcd_ms       = 0;
 
@@ -749,6 +770,16 @@ int main(void)
     /* Initialize LCD display */
     LCD_Display_Init();
 
+    /* LCD BSP reconfigures PB8/PB9 (Motor 2 encoder) as LTDC pins.
+     * Re-init encoder GPIOs to restore input mode after LCD init. */
+    for (int i = 0; i < NUM_MOTORS; i++) {
+        GPIO_InitTypeDef gpio = {0};
+        gpio.Pin  = g_motor_config[i].enc_a_pin | g_motor_config[i].enc_b_pin;
+        gpio.Mode = GPIO_MODE_INPUT;
+        gpio.Pull = GPIO_PULLUP;
+        HAL_GPIO_Init(g_motor_config[i].enc_port, &gpio);
+    }
+
     UART_Send("BOOT dual-motor-controller v0.2.0\r\n");
 
     while (1) {
@@ -767,7 +798,7 @@ int main(void)
             /* Update tilt angle first so balance controller (Phase 3) sees fresh data */
             IMU_Filter_Update(dt);
 
-            /* Balance controller: sets speed targets and ticks speed for both motors */
+            /* Balance controller: drives PWM directly from tilt PID */
             if (g_mode[0] == MODE_BALANCE) {
                 Balance_Tick(&g_balance, dt);
                 /* Refresh safety command timeout each tick to prevent false FAULT_CMD_TIMEOUT */
@@ -791,13 +822,17 @@ int main(void)
                     }
                 }
 
-                /* Safety monitoring — pass pwm=0 in balance mode to suppress stall false-trigger */
-                int16_t safety_pwm = (g_mode[i] == MODE_BALANCE) ? 0 : Motor_GetPWM(&g_motor[i]);
-                Safety_Tick(&g_safety[i], now,
-                            safety_pwm,
-                            Encoder_GetSpeedCPS(&g_encoder[i]),
-                            g_speed[i].pid.integral,
-                            g_speed[i].pid.integral_limit);
+                /* Safety monitoring — suppress stall + windup false-triggers in balance mode */
+                if (g_mode[i] == MODE_BALANCE) {
+                    Safety_Tick(&g_safety[i], now, 0,
+                                Encoder_GetSpeedCPS(&g_encoder[i]), 0.0f, 0.0f);
+                } else {
+                    Safety_Tick(&g_safety[i], now,
+                                Motor_GetPWM(&g_motor[i]),
+                                Encoder_GetSpeedCPS(&g_encoder[i]),
+                                g_speed[i].pid.integral,
+                                g_speed[i].pid.integral_limit);
+                }
 
                 if (Safety_GetFault(&g_safety[i]) != FAULT_NONE) {
                     g_mode[i] = MODE_IDLE;
@@ -808,6 +843,13 @@ int main(void)
                     Safety_ClearFault(&g_safety[i]);
                 }
             }
+        }
+
+        /* 50 Hz velocity outer loop for balance station-keeping */
+        if (g_mode[0] == MODE_BALANCE && (now - last_velocity_ms) >= VELOCITY_LOOP_MS) {
+            float vel_dt = (float)(now - last_velocity_ms) / 1000.0f;
+            last_velocity_ms = now;
+            Balance_VelocityTick(&g_balance, vel_dt);
         }
 
         /* 50 Hz telemetry streaming — one TEL line per motor */
