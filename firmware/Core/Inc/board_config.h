@@ -35,26 +35,28 @@
 #define MOTOR_DEADZONE_THRESH   30      /* Commands below this are treated as zero */
 
 /* ---- Motor 1 direction (PA5=IN1, PA7=IN2) ---- */
+/* A/B swapped so positive PWM = forward (toward front of robot) */
 #define MOTOR1_DIR_GPIO_PORT    GPIOA
-#define MOTOR1_DIR_A_PIN        GPIO_PIN_5
-#define MOTOR1_DIR_B_PIN        GPIO_PIN_7
+#define MOTOR1_DIR_A_PIN        GPIO_PIN_7
+#define MOTOR1_DIR_B_PIN        GPIO_PIN_5
 
 /* ---- Motor 2 direction (PD4=IN1, PD5=IN2) ---- */
+/* A/B swapped so positive PWM = forward (toward front of robot) */
 #define MOTOR2_DIR_GPIO_PORT    GPIOD
-#define MOTOR2_DIR_A_PIN        GPIO_PIN_4
-#define MOTOR2_DIR_B_PIN        GPIO_PIN_5
+#define MOTOR2_DIR_A_PIN        GPIO_PIN_5
+#define MOTOR2_DIR_B_PIN        GPIO_PIN_4
 
 /* ---- Motor 1 encoder (PC4=ChA, PC5=ChB) ---- */
-/* NOTE: A and B are swapped to correct encoder direction after hardware rewire (2026-03-05).
- * Physical Ch-A wire is on PC5 and physical Ch-B wire is on PC4 after the change. */
+/* A/B swapped to match motor direction swap (positive PWM = positive encoder) */
 #define MOTOR1_ENC_GPIO_PORT    GPIOC
-#define MOTOR1_ENC_A_PIN        GPIO_PIN_5
-#define MOTOR1_ENC_B_PIN        GPIO_PIN_4
+#define MOTOR1_ENC_A_PIN        GPIO_PIN_4
+#define MOTOR1_ENC_B_PIN        GPIO_PIN_5
 
 /* ---- Motor 2 encoder (PB9=ChA, PB8=ChB) ---- */
+/* A/B swapped to match motor direction swap (positive PWM = positive encoder) */
 #define MOTOR2_ENC_GPIO_PORT    GPIOB
-#define MOTOR2_ENC_A_PIN        GPIO_PIN_9
-#define MOTOR2_ENC_B_PIN        GPIO_PIN_8
+#define MOTOR2_ENC_A_PIN        GPIO_PIN_8
+#define MOTOR2_ENC_B_PIN        GPIO_PIN_9
 
 /* ---- UART (USART1: PA9=TX, PA10=RX) ---- */
 #define UART_INSTANCE           USART1

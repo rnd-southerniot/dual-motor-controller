@@ -499,6 +499,11 @@ static void cmd_imu(const char *args)
                    (int)(gx * 100), (int)(gy * 100), (int)(gz * 100),
                    (int)(ax * 1000), (int)(ay * 1000), (int)(az * 1000),
                    (int)(IMU_GetTiltDeg() * 100));
+    } else if (starts_with(args, "RECAL")) {
+        UART_Send("OK IMU RECAL starting (hold still ~1s)...\r\n");
+        IMU_Filter_Init();
+        UART_Sendf("OK IMU RECAL done, tilt=%d\r\n",
+                   (int)(IMU_GetTiltDeg() * 100));
     } else if (starts_with(args, "SCAN")) {
         /* I2C bus scan: try all 7-bit addresses */
         extern I2C_HandleTypeDef I2cHandle;
@@ -510,7 +515,7 @@ static void cmd_imu(const char *args)
         }
         UART_Send("\r\n");
     } else {
-        UART_Send("ERR IMU: READ|RAW|SCAN\r\n");
+        UART_Send("ERR IMU: READ|RAW|RECAL|SCAN\r\n");
     }
 }
 
