@@ -38,8 +38,8 @@ uint8_t IMU_L3GD20_Init(void)
     /* Read WHO_AM_I to verify the device is present */
     GYRO_IO_Read(&who, L3GD20_WHO_AM_I_ADDR, 1U);
 
-    /* Accept 0xD4 (standard), 0xD5 (tape-and-reel), and 0xD7 (rev D) */
-    if ((who != I_AM_L3GD20) && (who != I_AM_L3GD20_TR) && (who != 0xD7U))
+    /* Accept 0xD3 (I3G4250D), 0xD4 (L3GD20), 0xD5 (tape-and-reel), 0xD7 (L3GD20H) */
+    if ((who != 0xD3U) && (who != I_AM_L3GD20) && (who != I_AM_L3GD20_TR) && (who != 0xD7U))
     {
         return 0U;
     }
