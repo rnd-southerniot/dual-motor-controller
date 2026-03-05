@@ -16,9 +16,7 @@
 
 #include "imu_filter.h"
 #include "imu_l3gd20.h"
-#include "imu_lsm303.h"
 #include "stm32f4xx_hal.h"
-#include <math.h>
 
 /* ---- Module state ---- */
 static float g_tilt_deg  = 0.0f;   /**< Current tilt angle estimate (degrees) */
@@ -49,10 +47,9 @@ void IMU_Filter_Init(void)
     }
     g_bias_dps = sum / (float)IMU_BIAS_SAMPLES;
 
-    /* Seed initial tilt angle from accelerometer (avoids startup transient) */
-    float ax, ay, az;
-    IMU_LSM303_ReadAccelG(&ax, &ay, &az);
-    g_tilt_deg = atan2f(ay, az) * RAD_TO_DEG;
+    /* Seed initial tilt angle at 0 degrees (gyro-only mode — no accelerometer
+     * available on this board revision). Robot must be held upright at boot. */
+    g_tilt_deg = 0.0f;
 }
 
 /**
@@ -62,21 +59,15 @@ void IMU_Filter_Init(void)
 void IMU_Filter_Update(float dt)
 {
     float gx, gy, gz;
-    float ax, ay, az;
 
-    /* Read sensors */
+    /* Read gyro */
     IMU_L3GD20_ReadDPS(&gx, &gy, &gz);
-    IMU_LSM303_ReadAccelG(&ax, &ay, &az);
 
     /* Subtract static bias from gyro Z axis */
     gz -= g_bias_dps;
 
-    /* Accelerometer tilt angle (Y-forward, Z-up convention) */
-    float accel_angle = atan2f(ay, az) * RAD_TO_DEG;
-
-    /* Complementary filter: ALPHA trusts gyro, (1-ALPHA) trusts accel */
-    g_tilt_deg = IMU_FILTER_ALPHA * (g_tilt_deg + gz * dt)
-               + (1.0f - IMU_FILTER_ALPHA) * accel_angle;
+    /* Pure gyro integration (no accelerometer on this board revision) */
+    g_tilt_deg += gz * dt;
 }
 
 /**

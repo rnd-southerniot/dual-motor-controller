@@ -12,8 +12,9 @@
 
 #include <stdint.h>
 
-/** Gyro trust factor (1 - accel trust factor). Higher = trust gyro more. */
-#define IMU_FILTER_ALPHA  0.98f
+/** Gyro trust factor (1 - accel trust factor). Higher = trust gyro more.
+ *  Set to 1.0 for gyro-only mode (no accelerometer available on this board). */
+#define IMU_FILTER_ALPHA  1.0f
 
 /** Number of gyro samples used for bias calibration at boot (~1 second). */
 #define IMU_BIAS_SAMPLES  200
