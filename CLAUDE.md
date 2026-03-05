@@ -85,6 +85,6 @@ Safety bounds — Speed: kp=[0.05,2.0], ki=[0.10,8.0], kd=[0.00,0.50]. Position:
 | | Motor 1 | Motor 2 |
 |---|---------|---------|
 | PWM | PB4 (TIM3_CH1) | PB7 (TIM4_CH2) |
-| DIR | PA5/PA7 | PD4/PD5 |
-| Encoder | PC4/PC5 | PB9/PB8 |
+| DIR | PA7/PA5 (A/B swapped for forward) | PD5/PD4 (A/B swapped for forward) |
+| Encoder | PC4/PC5 (swapped to match dir) | PB8/PB9 (swapped to match dir) |
 | UART | PA9 TX, PA10 RX (shared USART1) | |
